@@ -1,0 +1,4 @@
+build_tmp/
+__pycache__/
+# Epidemic Sound licence: raw SFX may not be redistributed as standalone files
+audio/sfx/
