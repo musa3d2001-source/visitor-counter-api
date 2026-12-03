@@ -414,10 +414,12 @@ Plan PDF build: render `plan.html` with Playwright `page.pdf` (A4, printBackgrou
 - Don't invent clients, reviews or numbers.
 
 ## 9. Café ad, folder 17 (git-ignored): state on 3 Dec, late evening UTC
-Read `tash/MEMORY.md` §10 first, then the folder's `NOTES-LOCAL.md` if it still exists (copy, file map, cut list, rights notes, workflow run IDs). Nothing delivered yet.
+Read `tash/MEMORY.md` §10 first, then the folder's `NOTES-LOCAL.md` if it still exists (copy, file map, cut list, rights notes, workflow run IDs, job IDs, media IDs). Delivered to the owner so far: two stand-alone 1080p product clips (ice drop, corrected pour). The film is not delivered. Nothing approved or published.
 - Film page: `src/` for `tash/_system/tools/render.mjs` (450 frames, 30 fps, 120 BPM; sections hook / cycle / end card; `cues.json` is the single source of timing and copy; cut-away slots take JPEG sequences).
 - Plates and proofs: `plates/` (real photos, relight layers, `plates.json`, `proof/`).
 - Real cut-aways: `real/prep.py` (cut list) → `real/seq/<name>/%04d.jpg`.
-- Seedance 2.5 test: `seedance/` (`refs/`, one folder per shot with `prompt.txt`, `draft.mp4`, `sheets/`; `LEDGER.md`). Finalize a draft with `generate_video` params `{model:'seedance_2_5', draft_job_id:<job>, resolution:'1080p'}` after a quote.
-- Next: judge the drafts, finalize only what passes, integrate into `src/`, render, review frames / Arabic / loudness, send the MP4 to the owner with spend and balance, raise the rights point.
+- Seedance 2.5: `seedance/` (`refs/`, one folder per shot with `prompt.txt`, `draft.mp4`, `final_1080.mp4`, `sheets/`; `LEDGER.md` = every paid call; `sheet.py` = review-sheet helper). Kept shots: `I2/` (ice drop, final + H.264 copy) and `P4/` (pour with the corrected colour, final + H.264 copy, `params.json`). Rejected: `H/`, `P/` (drafts), `P2/` (fill jumps), `P3/` (black coffee; a 1080p final exists and must not be used ungraded). Finalize recipe and the colour rule: MEMORY §10.
+- Running when this was written: workflow `mor-24h-build` (film page scenes, `wf_c1e96cd9-1b9`), `mor-seedance-test` (judges, `wf_0836e97f-a43`), `mor-v60-colour` (web research on filter-coffee colour, measurement of the real footage into `seedance/colour/`, grade rescue of the black clip, `wf_44983fbf-f23`).
+- Edit plan: amber pour on clear ice (first 3.4 s of `P4`) → cut → ice drop on the full cup (`I2`); the fast fill in `P4` stays out of the cut; product beats longer than 0.5 s.
+- Next: read the three workflows' results, integrate the real cut-aways and the two kept clips into `src/`, render, review frames / Arabic / loudness, send the MP4 to the owner with spend and balance, raise the rights point.
 - If the container was reset: the folder is gone. Ask the owner for the storefront photos and the recordings again and rebuild from the method in MEMORY §10.
