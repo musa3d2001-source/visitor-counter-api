@@ -412,3 +412,12 @@ Plan PDF build: render `plan.html` with Playwright `page.pdf` (A4, printBackgrou
 - Arabic copy: Kuwaiti, natural grammar («تابعونا على…»). Never broken/split Arabic letters. Proofread every rendered string by eye.
 - Don't claim a file or video exists unless it was actually produced and checked.
 - Don't invent clients, reviews or numbers.
+
+## 9. Café ad, folder 17 (git-ignored): state on 3 Dec, late evening UTC
+Read `tash/MEMORY.md` §10 first, then the folder's `NOTES-LOCAL.md` if it still exists (copy, file map, cut list, rights notes, workflow run IDs). Nothing delivered yet.
+- Film page: `src/` for `tash/_system/tools/render.mjs` (450 frames, 30 fps, 120 BPM; sections hook / cycle / end card; `cues.json` is the single source of timing and copy; cut-away slots take JPEG sequences).
+- Plates and proofs: `plates/` (real photos, relight layers, `plates.json`, `proof/`).
+- Real cut-aways: `real/prep.py` (cut list) → `real/seq/<name>/%04d.jpg`.
+- Seedance 2.5 test: `seedance/` (`refs/`, one folder per shot with `prompt.txt`, `draft.mp4`, `sheets/`; `LEDGER.md`). Finalize a draft with `generate_video` params `{model:'seedance_2_5', draft_job_id:<job>, resolution:'1080p'}` after a quote.
+- Next: judge the drafts, finalize only what passes, integrate into `src/`, render, review frames / Arabic / loudness, send the MP4 to the owner with spend and balance, raise the rights point.
+- If the container was reset: the folder is gone. Ask the owner for the storefront photos and the recordings again and rebuild from the method in MEMORY §10.
