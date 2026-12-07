@@ -7,7 +7,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.normpath(os.path.join(HERE, '..', 'common')))
-from sfx import (SR, SFX, EC, hit_offset, silly_groove, khaleeji_trap, render_pov_mix, tape_stop, stereo, n_)  # noqa: E402
+from sfx import (SR, SFX, EC, TA, hit_offset, silly_groove, khaleeji_trap, render_pov_mix, tape_stop, stereo, n_)  # noqa: E402
 
 C = json.load(open(os.path.join(HERE, 'src', 'cues.json')))
 B = C['beats']
@@ -24,7 +24,9 @@ for c in C['sfx']:
     t = T(c['at'], c.get('dt', 0.0))
     args, align = c.get('args', {}), c.get('align', 'start')
     item = dict(sfx=c['sfx'], t=t, gain=c.get('gain', 1.0), pan=c.get('pan', 0.0), args=args, align=align)
-    if 'cut_at' in c:                                   # e.g. the womp-womp, cut dead by the record scratch
+    if c['sfx'] not in SFX:                             # a base-kit sound the POV table does not list (e.g. the atomiser 'spray')
+        item = dict(x=stereo(getattr(TA, c['sfx'])(**args)), t=t, gain=c.get('gain', 1.0), pan=c.get('pan', 0.0))
+    elif 'cut_at' in c:                                   # e.g. the womp-womp, cut dead by the record scratch
         x = np.asarray(SFX[c['sfx']](**args)); off = hit_offset(c['sfx'], **args) if align == 'hit' else 0.0
         keep = max(1, int(round((T(c['cut_at']) - (t - off)) * SR)))
         x = stereo(x)[:keep].copy(); fo = min(n_(0.012), len(x)); x[-fo:] *= np.linspace(1, 0, fo)[:, None]

@@ -111,7 +111,7 @@ const ROOM = { roomBg: [0.30, 0.32, 0.36, 1], top: [...COLDW, 2.2], keyL: [...CO
 const FLASHENV = { flash: [1, 1, 1, 22], top: [...COLDW, 0.35], back: [...COLDW, 0.12], fill: [...NEUTRAL, 0.1] };
 
 // ------------------------------------------------------------------------------------------ the phone (before) spec
-const ZOOMS = [[B.zoom1, 1.06, 4], [B.zoom2, 1.12, 7], [B.zoom3, 1.18, 10]];
+const ZOOMS = [[B.zoom1, 1.06, 3], [B.zoom2, 1.12, 5], [B.zoom3, 1.18, 7]];
 function phoneSpec(t) {
   const s = { mode: 'phone' };
   // handheld camera + auto-exposure hunting + dutch tilt + digital zoom
@@ -122,7 +122,7 @@ function phoneSpec(t) {
   const base = { pos: [0.06, 1.42, 4.0], target: [0.0, 0.93, 0.0] };
   // zoom aims a touch lower (the "subject" the phone thinks it sees)
   const zk = (zoom - 1) / 0.18;
-  s.cam = { pos: [base.pos[0] + hx, base.pos[1] + hy, base.pos[2]], target: [base.target[0] - 0.22 * zk, base.target[1] - 0.1 * zk, 0], fov: 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(64) / 2) / zoom) * 180 / Math.PI, roll: hr + tilt };
+  s.cam = { pos: [base.pos[0] + hx, base.pos[1] + hy, base.pos[2]], target: [base.target[0] - 0.42 * zk, base.target[1] - 0.3 * zk, 0], fov: 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(64) / 2) / zoom) * 180 / Math.PI, roll: hr + tilt };
   s.pixel = pixel;
   // flash: pre-flash (metering) glow, 3 white frames, then the harsh flash look for the rest of the "before"
   const preF = clamp((t - (B.flash - 0.3)) / 0.06) * (t < B.flash ? 1 : 0);
