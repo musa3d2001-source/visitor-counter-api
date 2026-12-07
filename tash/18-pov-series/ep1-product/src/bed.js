@@ -132,44 +132,53 @@ export function makeBed() {
   const hb = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.1, 0.12, 1, 1, 1), new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#6B4A36'), roughness: 0.45, clearcoat: 0.4, envMapIntensity: 0.6 }));
   hb.position.set(0, 0.75, -2.25); hb.receiveShadow = true; hb.castShadow = true; hb.name = 'headboard'; g.add(hb);
 
-  // crumpled sock (front-left of the bottle): a tube along a bent path, crumpled and flattened; grey with white cuff stripes
-  // cuff (striped, open) near the bottle's left, the leg runs toward the camera, the heel bends, the foot points right
+  // the sock (front-left of the bottle): an unmistakable sock silhouette lying on the sheet. A dark navy knit sock
+  // (darker than the mint sheet), ribbed off-white cuff with two mustard stripes, mustard heel and toe patches, an
+  // "L" (leg runs from the open cuff toward the camera, the heel turns, the foot points at the bottle). Placed so that
+  // the portrait-mode zoom (4x) frames it big in the lower-left third, where the AF box locks onto it.
   const sockPath = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-0.86, 0, 0.26), new THREE.Vector3(-0.88, 0, 0.5), new THREE.Vector3(-0.84, 0, 0.74),
-    new THREE.Vector3(-0.7, 0, 0.9), new THREE.Vector3(-0.48, 0, 0.96), new THREE.Vector3(-0.27, 0, 0.94),
+    new THREE.Vector3(-0.97, 0, -0.08), new THREE.Vector3(-0.88, 0, 0.2), new THREE.Vector3(-0.78, 0, 0.45),
+    new THREE.Vector3(-0.66, 0, 0.63), new THREE.Vector3(-0.52, 0, 0.68), new THREE.Vector3(-0.4, 0, 0.6),
+    new THREE.Vector3(-0.33, 0, 0.5),
   ]);
-  const sg = new THREE.TubeGeometry(sockPath, 160, 0.2, 48, false);
-  const SP = sg.attributes.position, SU = sg.attributes.uv, rs = rng(91), bumps = Array.from({ length: 14 }, () => [rs() * 1, rs() * 6.28, 0.25 + rs() * 0.5]);
+  const SOCK_R = 0.14, HEEL_U = 0.66;
+  const sg = new THREE.TubeGeometry(sockPath, 200, SOCK_R, 48, false);
+  const SP = sg.attributes.position, SU = sg.attributes.uv, rs = rng(91), bumps = Array.from({ length: 10 }, () => [0.1 + rs() * 0.8, rs() * 6.28, 0.2 + rs() * 0.4]);
   const sockMid = new THREE.Vector3();
   for (let i = 0; i < SP.count; i++) {
     const u = SU.getX(i), v = SU.getY(i);
     sockPath.getPointAt(Math.min(1, u), sockMid);
     let dx = SP.getX(i) - sockMid.x, dy = SP.getY(i) - sockMid.y, dz = SP.getZ(i) - sockMid.z;
-    // radius profile: open cuff → leg → heel bulge → foot → rounded toe
-    let rad = 1 - 0.12 * Math.exp(-Math.pow((u - 0.55) / 0.08, 2)) + 0.12 * Math.exp(-Math.pow((u - 0.62) / 0.05, 2));
-    rad *= u > 0.86 ? Math.sqrt(Math.max(0.0, 1 - Math.pow((u - 0.86) / 0.14, 2))) : 1;
-    let crump = 1; for (const [bu, bv, ba] of bumps) crump += 0.16 * ba * Math.exp(-Math.pow((u - bu) / 0.06, 2)) * Math.cos(v * 6.28 * 2 + bv);
-    crump += 0.018 * Math.sin(u * 160) + 0.05 * Math.sin(u * 23 + v * 12.6) * Math.exp(-Math.pow((u - 0.3) / 0.25, 2));   // knit + a few folds
+    // radius profile: ribbed open cuff (slightly wider) → leg → heel pocket bulge → foot → rounded toe
+    let rad = 1 + 0.08 * (1 - Math.min(1, u / 0.12)) + 0.2 * Math.exp(-Math.pow((u - HEEL_U) / 0.05, 2));
+    rad *= u > 0.9 ? Math.sqrt(Math.max(0.0, 1 - Math.pow((u - 0.9) / 0.1, 2))) : 1;
+    let crump = 1; for (const [bu, bv, ba] of bumps) crump += 0.1 * ba * Math.exp(-Math.pow((u - bu) / 0.05, 2)) * Math.cos(v * 6.28 * 2 + bv);
+    crump += (u < 0.13 ? 0.03 : 0.012) * Math.sin(v * 6.28 * 18);                                  // knit ribs (strong on the cuff)
     const k = rad * crump;
     dx *= k; dy *= k; dz *= k;
-    const y = sockMid.y + dy * 0.3;                // flattened: it lies on the sheet
+    const y = sockMid.y + dy * 0.34;                // flattened: it lies on the sheet
     SP.setXYZ(i, sockMid.x + dx, y, sockMid.z + dz);
   }
-  for (let i = 0; i < SP.count; i++) { const x = SP.getX(i), z = SP.getZ(i); SP.setY(i, SP.getY(i) + sheetH(x, z) + 0.06); }
+  for (let i = 0; i < SP.count; i++) { const x = SP.getX(i), z = SP.getZ(i); SP.setY(i, SP.getY(i) + sheetH(x, z) + 0.05); }
   sg.computeVertexNormals();
-  const sc = document.createElement('canvas'); sc.width = 512; sc.height = 64; const sx = sc.getContext('2d');
-  sx.fillStyle = '#8F8C86'; sx.fillRect(0, 0, 512, 64);
-  const rr = rng(5); for (let i = 0; i < 3000; i++) { const v = 120 + rr() * 60; sx.fillStyle = `rgba(${v},${v - 2},${v - 6},.35)`; sx.fillRect(rr() * 512, rr() * 64, 2, 1); }   // heather
-  sx.fillStyle = '#E9E6DE'; sx.fillRect(0, 0, 22, 64); sx.fillRect(34, 0, 16, 64); sx.fillRect(60, 0, 16, 64);   // cuff + 2 stripes
-  sx.fillStyle = '#3A3E52'; sx.fillRect(22, 0, 12, 64); sx.fillRect(50, 0, 10, 64);
-  sx.fillStyle = '#6E6A64'; sx.fillRect(300, 0, 46, 64); sx.fillRect(470, 0, 42, 64);                          // heel + toe
-  const sockTex = new THREE.CanvasTexture(sc); sockTex.colorSpace = THREE.SRGBColorSpace;
-  const sockMat = new THREE.MeshPhysicalMaterial({ map: sockTex, normalMap: weave, normalScale: new THREE.Vector2(0.6, 0.6), roughness: 0.95, sheen: 1, sheenRoughness: 0.7, sheenColor: new THREE.Color('#dddddd'), envMapIntensity: 0.6, side: THREE.DoubleSide });
+  const sc = document.createElement('canvas'); sc.width = 1024; sc.height = 128; const sx = sc.getContext('2d');
+  const U_ = u => u * 1024;
+  sx.fillStyle = '#262C3D'; sx.fillRect(0, 0, 1024, 128);                                        // dark navy knit
+  const rr = rng(5); for (let i = 0; i < 9000; i++) { const v = 40 + rr() * 34; sx.fillStyle = `rgba(${v},${v + 4},${v + 18},.5)`; sx.fillRect(rr() * 1024, rr() * 128, 3, 1); }   // heather
+  // cuff: off-white ribbing with two mustard stripes
+  sx.fillStyle = '#EDE9DF'; sx.fillRect(0, 0, U_(0.135), 128);
+  sx.fillStyle = '#E39A2A'; sx.fillRect(U_(0.03), 0, U_(0.022), 128); sx.fillRect(U_(0.07), 0, U_(0.022), 128);
+  for (let j = 0; j < 128; j += 4) { sx.fillStyle = 'rgba(0,0,0,.10)'; sx.fillRect(0, j, U_(0.135), 2); }   // rib shading
+  // heel + toe patches (mustard), with a darker seam line
+  const patch = (u0, u1) => { sx.fillStyle = '#E39A2A'; sx.fillRect(U_(u0), 0, U_(u1 - u0), 128); sx.fillStyle = 'rgba(120,60,10,.55)'; sx.fillRect(U_(u0), 0, 5, 128); };
+  patch(HEEL_U - 0.075, HEEL_U + 0.07); patch(0.885, 1.0);
+  const sockTex = new THREE.CanvasTexture(sc); sockTex.colorSpace = THREE.SRGBColorSpace; sockTex.anisotropy = 8;
+  const sockMat = new THREE.MeshPhysicalMaterial({ map: sockTex, normalMap: weave, normalScale: new THREE.Vector2(0.7, 0.7), roughness: 0.95, sheen: 1, sheenRoughness: 0.6, sheenColor: new THREE.Color('#9aa3c0'), envMapIntensity: 0.6, side: THREE.DoubleSide });
   const sock = new THREE.Mesh(sg, sockMat); sock.name = 'sock'; sock.castShadow = true; sock.receiveShadow = true; g.add(sock);
   // dark opening of the cuff
-  const cuff = new THREE.Mesh(new THREE.CircleGeometry(0.18, 32), new THREE.MeshBasicMaterial({ color: 0x1a1816 }));
+  const cuff = new THREE.Mesh(new THREE.CircleGeometry(SOCK_R * 0.9, 32), new THREE.MeshBasicMaterial({ color: 0x14130f }));
   const c0 = sockPath.getPointAt(0), c1 = sockPath.getPointAt(0.02);
-  cuff.position.set(c0.x, sheetH(c0.x, c0.z) + 0.065, c0.z - 0.004); cuff.lookAt(c0.x * 2 - c1.x, cuff.position.y, c0.z * 2 - c1.z); cuff.scale.set(1, 0.3, 1);
+  cuff.position.set(c0.x, sheetH(c0.x, c0.z) + 0.05, c0.z - 0.004); cuff.lookAt(c0.x * 2 - c1.x, cuff.position.y, c0.z * 2 - c1.z); cuff.scale.set(1, 0.34, 1);
   g.add(cuff);
 
   // charger cable snaking across the sheet (front-right → behind-left), with a plug
@@ -190,5 +199,5 @@ export function makeBed() {
   plug.position.set(pEnd.x, pEnd.y + 0.004, pEnd.z); plug.lookAt(pEnd.x * 2 - pNext.x, pEnd.y + 0.004, pEnd.z * 2 - pNext.z); plug.rotateY(Math.PI);
   housing.castShadow = tip.castShadow = true; g.add(plug);
 
-  return { group: g, sheet, pillow, sock, cable, wall, headboard: hb, sockPath, mats: { sheet: sheetMat, pillow: pillowMat } };
+  return { group: g, sheet, pillow, sock, cable, wall, headboard: hb, sockPath, sockR: SOCK_R, mats: { sheet: sheetMat, pillow: pillowMat } };
 }

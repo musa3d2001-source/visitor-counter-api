@@ -15,7 +15,7 @@ Post with `TASH-pov-product-9x16.mp4` (our music), or with the `-sfx` version pl
 إنستقرام: ‎@tash.creative.kw
 تيك توك: tash.creative
 
-#تصوير_منتجات #مشاريع_كويتية #الكويت #محتوى_تسويقي #ريلز #ProductPhotography #POV #SmallBusinessKuwait
+#إعلانات_منتجات #تصميم_إعلانات #مشاريع_كويتية #الكويت #محتوى_تسويقي #ريلز #ProductAds #POV #SmallBusinessKuwait
 ```
 
 ## تيك توك / TikTok
@@ -25,11 +25,11 @@ lands.
 ```
 POV: صاحبك قرّر يصوّر منتجك بروحه
 ٣ لايكات: أمّه، وإنت، وواحد ضغطها بالغلط.
-خلّ التصوير علينا… دزّ لنا بالخاص
+خلّ إعلانك علينا… دزّ لنا بالخاص
 تيك توك: ‎@tash.creative
 إنستقرام: tash.creative.kw
 
-#POV #تصوير_منتجات #الكويت #مشاريع_الكويت #ريلز_الكويت #ProductPhotography #SmallBusiness
+#POV #إعلانات_منتجات #تصميم_إعلانات #الكويت #مشاريع_الكويت #ريلز_الكويت #ProductAds #SmallBusiness
 ```
 
 ---
@@ -41,4 +41,7 @@ POV: صاحبك قرّر يصوّر منتجك بروحه
 - **«ليل» / LAYL is our own fictional brand.** The end card says so: «ليل: علامة خيالية للعرض». The post card is a
   generic drawing, with no app branding and no real account. «٣ لايكات» is the joke, not a statistic.
 - **No result promises** in the video or the captions: no follower counts, no sales numbers, no "guaranteed".
-- **Cover:** use `poster.png`. Its key content sits in the centre, so it survives the 3:4 grid crop on Instagram.
+- **Cover:** use `poster.png` (the red-eye moment, with the «طشّ» chip and the «ليل: علامة خيالية للعرض» label). Its key
+  content sits in the centre, so it survives the 3:4 grid crop on Instagram.
+- **Wording:** the captions say «إعلانات» and «صور إعلانية», not «تصوير». We make ad visuals and reels; we do not run
+  photo shoots.

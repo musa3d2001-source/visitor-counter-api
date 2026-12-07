@@ -16,9 +16,17 @@ const W = 1080, H = 1920, FPS = CUES.fps, DURATION = CUES.duration;
 const q = new URLSearchParams(location.search);
 // poster mode (?poster&pt=2.3): the cover. Every t shows the moment pt, with a larger hook box (same copy), the bottom camera
 // controls hidden and a small طشّ wordmark in their place. Key content stays inside the 3:4 grid crop (y 240..1680).
-const POSTER = q.has('poster'), P_T = q.has('pt') ? +q.get('pt') : 2.3;
+const POSTER = q.has('poster'), P_T = q.has('pt') ? +q.get('pt') : 1.8;
 const NS = 'http://www.w3.org/2000/svg';
 const T_WIPE = B.wipe, T_END = B.end, T_SHOWB = T_WIPE + WIPE.cut;
+// the kit end card is entered END_SKIP s in, so its first frame already shows the typing dots (no bare-ink frame) and the
+// wordmark snaps sooner; audio.py trims the sonic logo by the same amount
+const END_SKIP = CUES.end_skip ?? 0, T_EC0 = T_END - END_SKIP;
+// the sad close-up: a scale cut onto the bottle's face inside the post at the tear (face → G, zoom Z), a slow creep, and a
+// 2-frame freeze punch on the record scratch (×1.045 + desaturate), then held (×1.03, desaturated) under the turn
+const CUT = { z: 2.0, gx: 540, gy: 1030, creep: 0.035, punch: 1.045, hold: 1.03 };
+// the typing bubble of the dots wipe = the bottle's own speech bubble, up-left of its face (the tail points down-right at it)
+const BUBBLE = { cx: 240, cy: 700 };
 
 // ------------------------------------------------------------------------------------------ fonts
 const fontsReady = (async () => {
@@ -46,6 +54,7 @@ const camera = new THREE.PerspectiveCamera(60, W / H, 0.05, 60);
 const bottle = makeBottle(); scene.add(bottle.group);
 bottle.group.traverse(o => { if (o.isMesh && ['glass', 'liquid', 'cap', 'nozzleRing'].includes(o.name)) o.castShadow = true; });
 const FRONT_Z = DIM.depth / 2 + DIM.bevel;
+const BASE_HW = DIM.body.a + DIM.bevel;                    // half-width of the base (the lean pivots on its edge)
 
 // blown flash highlight on the glass shoulder (additive decal, phone look only)
 const hotTex = (() => {
@@ -62,6 +71,14 @@ const hotspot2 = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.42), hotMat);
 hotspot2.position.set(0.33, 0.62, FRONT_Z + 0.004); bottle.group.add(hotspot2);
 
 const bed = makeBed(); scene.add(bed.group);
+// soft contact shadow under the bottle's base (a dark radial decal on the sheet's dent; the sheet is flat there at y −0.02)
+const aoTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+  const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.55, 'rgba(0,0,0,.75)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c);
+})();
+const aoMat = new THREE.MeshBasicMaterial({ map: aoTex, color: 0x000000, transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+const ao = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.62), aoMat); ao.rotation.x = -Math.PI / 2; ao.position.set(0, -0.017, 0); ao.renderOrder = 1; scene.add(ao);
 const floor = makeFloor(W, H); scene.add(floor);
 const backdrop = makeBackdrop(); scene.add(backdrop);
 const studio = makeStudio(renderer);
@@ -115,7 +132,10 @@ const ROOM = { roomBg: [0.30, 0.32, 0.36, 1], top: [...COLDW, 2.2], keyL: [...CO
 const FLASHENV = { flash: [1, 1, 1, 22], top: [...COLDW, 0.35], back: [...COLDW, 0.12], fill: [...NEUTRAL, 0.1] };
 
 // ------------------------------------------------------------------------------------------ the phone (before) spec
-const ZOOMS = [[B.zoom1, 1.06, 3], [B.zoom2, 1.12, 5], [B.zoom3, 1.18, 7]];
+// digital zoom steps (label 2x / 3x / 4x): framing 1.06 / 1.13 / 1.4 (the 4x step is an obvious crop), pixel size 3 / 5 / 7 px.
+// The crop drifts down-left toward the "subject" the phone wrongly picks: the sock ends up big in the lower-left third.
+const ZOOMS = [[B.zoom1, 1.06, 3], [B.zoom2, 1.13, 5], [B.zoom3, 1.4, 7]], ZMAX = 1.4;
+const Z_TARGET = [-0.42, 0.82, 0.0];
 function phoneSpec(t) {
   const s = { mode: 'phone' };
   // handheld camera + auto-exposure hunting + dutch tilt + digital zoom
@@ -124,14 +144,12 @@ function phoneSpec(t) {
   let zoom = 1, pixel = 1;
   for (const [tz, z, px] of ZOOMS) { const k = E.outCubic(clamp((t - tz) / 0.06)); if (k > 0) { zoom = lerp(zoom, z, k); pixel = lerp(pixel, px, k); } }
   const base = { pos: [0.06, 1.42, 4.0], target: [0.0, 0.93, 0.0] };
-  // zoom aims a touch lower (the "subject" the phone thinks it sees)
-  const zk = (zoom - 1) / 0.18;
-  s.cam = { pos: [base.pos[0] + hx, base.pos[1] + hy, base.pos[2]], target: [base.target[0] - 0.42 * zk, base.target[1] - 0.2 * zk, 0], fov: 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(64) / 2) / zoom) * 180 / Math.PI, roll: hr + tilt };
+  const zk = (zoom - 1) / (ZMAX - 1);
+  s.cam = { pos: [base.pos[0] + hx, base.pos[1] + hy, base.pos[2]], target: V3(base.target, Z_TARGET, zk), fov: 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(64) / 2) / zoom) * 180 / Math.PI, roll: hr + tilt };
   s.pixel = pixel;
   // flash: pre-flash (metering) glow, 3 white frames, then the harsh flash look for the rest of the "before"
   const preF = clamp((t - (B.flash - 0.3)) / 0.06) * (t < B.flash ? 1 : 0);
-  const fk = t >= B.flash + 0.1 ? 1 : 0;   // the photo look (after the white frames)
-  s.flashWhite = t >= B.flash && t < B.flash + 0.1 ? 1 : t >= B.flash + 0.1 && t < B.flash + 0.167 ? 0.45 : 0;
+  const fk = t >= B.flash + 0.1 ? 1 : 0;   // the photo look (after the white frames; the white veil decays over it, see flashVeil)
   s.fk = fk;
   // auto exposure: hunts at the start, re-meters after the flash and after the tilt
   const ae = 1 + 0.42 * Math.exp(-t / 0.32) * Math.cos(t * 2 * Math.PI / 0.62) - 0.12 * preF;
@@ -155,10 +173,14 @@ function phoneSpec(t) {
   const recoil = (t >= B.pain ? 1 : 0) * (1 - sp(t, B.pain + 0.25, 0.9, { freq: 1.4, damp: 5 }));
   rx = -0.13 * E.outCubic(clamp((t - B.pain) / 0.06)) * recoil;
   const lean = sp(t, B.peek, 0.55, { freq: 1.6, damp: 5.5 }) * (1 - sp(t, B.thumbOut + 0.05, 0.6, { freq: 1.5, damp: 6 }));
-  rz += -0.3 * lean; px = 0.1 * lean;
+  rz += -0.34 * lean; px = 0.03 * lean;
   const dodge = clamp((t - B.thumbHit) / 0.08) * (1 - clamp((t - B.peek) / 0.1));   // flinch right as the thumb lands
   rz += -0.05 * dodge;
-  s.bottle = { sx, sy, rz, rx, px };
+  // tip about the base EDGE on the side it leans to (not the base centre), so no corner sinks into the sheet
+  const pivX = (rz < 0 ? 1 : -1) * BASE_HW * sx;
+  const py = -pivX * Math.sin(rz);
+  px += pivX * (1 - Math.cos(rz));
+  s.bottle = { sx, sy, rz, rx, px, py, lean };
   s.key = Math.round(t * FPS);
   return s;
 }
@@ -205,8 +227,11 @@ function renderGL(t, s, glKey, frameNo) {
   for (const m of [bed.mats.sheet, bed.mats.pillow]) m.envMapIntensity = phone && s.fk ? 0.12 : 0.6;
   bottle.mats.brass.envMapIntensity = phone && !s.fk ? 3.2 : 1.25;
   // bottle pose (phone) or still (studio)
-  const bp = phone ? s.bottle : { sx: 1, sy: 1, rz: 0, rx: 0, px: 0 };
-  bottle.group.scale.set(bp.sx, bp.sy, bp.sx); bottle.group.rotation.set(bp.rx, 0, bp.rz); bottle.group.position.set(bp.px, 0, 0);
+  const bp = phone ? s.bottle : { sx: 1, sy: 1, rz: 0, rx: 0, px: 0, py: 0, lean: 0 };
+  bottle.group.scale.set(bp.sx, bp.sy, bp.sx); bottle.group.rotation.set(bp.rx, 0, bp.rz); bottle.group.position.set(bp.px, bp.py, 0);
+  // contact shadow on the sheet: under the whole base, slides to the pivot edge and narrows while it tips
+  ao.visible = phone;
+  if (phone) { const k = clamp(Math.abs(bp.rz) / 0.34); ao.position.x = Math.sign(-bp.rz || 1) * k * BASE_HW * 0.62; ao.scale.set(lerp(1, 0.42, k), 1, lerp(1, 0.8, k)); aoMat.opacity = lerp(0.5, 0.62, k); }
   bottle.group.updateMatrixWorld(true);
   bottle.liqUniforms.uGlow.value = s.glow; bottle.liqUniforms.uGlowY.value = phone ? 2 : (s.glowY ?? 2);
   bottle.liqUniforms.uRefr.value = phone ? 0.3 : s.refr; bottle.liqUniforms.uStripX.value = 9; bottle.liqUniforms.uStripI.value = 0;
@@ -259,16 +284,19 @@ function renderGL(t, s, glKey, frameNo) {
   }
 }
 
-/** A point on the sock's centre line, on the sheet (the tube is lifted by sheetH + 0.06), projected to stage px. */
-function sockPt(p) { return proj(p.x, sheetH(p.x, p.z) + 0.07, p.z, bed.group); }
-/** Centre of the sock's projected bounding box (AF box + sharp mask). */
+/** A point on the sheet next to the sock's centre line (the tube is lifted by sheetH + 0.05), projected to stage px. */
+function sockPt(x, z) { return proj(x, sheetH(x, z) + 0.06, z, bed.group); }
+/** The sock's projected bounding box (AF box + sharp mask), tube width included. */
 function sockBox() {
-  const P = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1].map(u => sockPt(bed.sockPath.getPointAt(u)));
+  const P = [];
+  for (let i = 0; i <= 20; i++) {
+    const u = i / 20, p = bed.sockPath.getPointAt(u), tg = bed.sockPath.getTangentAt(u), r = bed.sockR * 1.15;
+    P.push(sockPt(p.x - tg.z * r, p.z + tg.x * r), sockPt(p.x + tg.z * r, p.z - tg.x * r));
+  }
   const xs = P.map(p => p[0]), ys = P.map(p => p[1]);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
   return { c: [(x0 + x1) / 2, (y0 + y1) / 2], w: x1 - x0, h: y1 - y0 };
 }
-function sockCentre() { const b = sockBox(); return [Math.max(130, b.c[0]), b.c[1]]; }   // AF box stays on the visible part
 
 /** The WRONG subject mask for the portrait-mode fail: the bottle body below the shoulder (the cap gets blurred) + the sock. */
 function portraitMask() {
@@ -277,7 +305,7 @@ function portraitMask() {
   const l = proj(-0.6, 1.02, FRONT_Z), r = proj(0.6, 1.02, FRONT_Z);
   const ang = Math.atan2(r[1] - l[1], r[0] - l[0]);
   const sk = sockBox();                                       // the whole sock (tube radius included) stays sharp
-  const sc = sk.c, srx = sk.w / 2 * 1.12 + 40, sry = sk.h / 2 * 1.2 + 44, srot = 0;
+  const sc = sk.c, srx = sk.w / 2 * 1.08 + 30, sry = sk.h / 2 * 1.25 + 36, srot = 0;
   return { uMaskA: [c[0], c[1], rx, ry], uMaskARot: rot, uCapCut: [(l[0] + r[0]) / 2, (l[1] + r[1]) / 2, -ang],
     uMaskB: [sc[0], sc[1], srx, sry], uMaskBRot: srot };
 }
@@ -324,27 +352,53 @@ const KEYS_B = [
   { t: B.thumbOut + 0.1, expr: 'neutral', dur: 0.12 },
   { t: B.tilt + 0.06, expr: 'squint', dur: 0.1 },
   { t: B.lookCap, expr: PEEKUP, dur: 0.08, pop: -0.12 },
-  { t: B.deadpan, expr: DEADPAN, dur: 0.12, pop: 0.05 },
+  { t: B.deadpan, expr: DEADPAN, dur: 0.1, pop: 0.05 },
   { t: B.sad, expr: 'sad', dur: 0.2 },
   { t: B.glance, expr: HOPE, dur: 0.1, pop: 0.04 },
 ];
+const WINK_LOOK = [-0.12, -0.42];
 const LOOK_B = [
-  { t: 0, x: -0.2, y: 0.35 }, { t: 0.24, x: 0.35, y: 0.25, dur: 0.12 }, { t: B.proud, x: 0, y: 0, dur: 0.1 },
+  { t: 0, x: -0.2, y: 0.35 }, { t: 0.2, x: 0.35, y: 0.25, dur: 0.1 }, { t: B.proud, x: 0, y: 0, dur: 0.1 },
   { t: B.flashArm + 0.04, x: -0.75, y: -0.55, dur: 0.08 }, { t: B.red, x: 0, y: 0 },
   { t: B.thumbHit, x: -0.85, y: 0.15, dur: 0.06 }, { t: B.peek + 0.05, x: 0.1, y: -0.05 }, { t: B.thumbOut + 0.1, x: 0, y: 0 },
   { t: B.tilt + 0.06, x: 0.3, y: 0.1 }, { t: B.lookCap, x: -0.05, y: -1, dur: 0.08 }, { t: B.deadpan, x: 0, y: 0, dur: 0.1 },
   { t: B.sad, x: 0.05, y: 0.55, dur: 0.2 }, { t: B.glance, x: 0, y: -1, dur: 0.07 },
 ];
 const KEYS_A = [{ t: B.eyesPop, expr: 'cool' }, { t: B.wink, expr: 'wink', dur: 0.07 }, { t: B.winkOpen, expr: 'cool', dur: 0.12 }];
-const LOOK_A = [{ t: B.eyesPop, x: 0.35, y: -0.1 }, { t: B.eyesPop + 0.2, x: 0, y: 0, dur: 0.1 }];
-// blinks: closed at frame 0 (asleep), a slow unimpressed blink on the deadpan, quick blinks elsewhere
+// the wink is AT the viewer: the open eye's pupil sits centred and a touch up in the visible part of the eye
+// (the wink pose pushes the lower lid up, so a (0,0) look reads as looking down)
+const LOOK_A = [{ t: B.eyesPop, x: 0.35, y: -0.1 }, { t: B.eyesPop + 0.2, x: 0, y: 0, dur: 0.1 }, { t: B.wink - 0.03, x: WINK_LOOK[0], y: WINK_LOOK[1], dur: 0.06 },
+  { t: B.winkOpen + 0.05, x: 0, y: 0, dur: 0.1 }];
+// blinks: closed at frame 0 (asleep), and one slow unimpressed blink after the deadpan stare. Every blink stays at least
+// 0.15 s clear of an expression key (KEYS_B): a blink on top of an expression crossfade breaks the lid shapes.
+const BLINK_SLOW = { close: 0.09, hold: 0.05, open: 0.12 };
+const BLINKS_B = [{ t: B.deadpan + 0.26, opts: BLINK_SLOW }];   // lands on the shutter (4.51) and is open again by the cut to the post (4.75)
 function blinkB(t) {
   if (t < B.eyesOpen) return 1;
-  let b = t < B.eyesOpen + 0.12 ? 1 - E.outQuad((t - B.eyesOpen) / 0.12) : 0;
-  for (const s of [0.95, B.thumbOut + 0.32]) b = Math.max(b, blinkShape(t - s));
-  b = Math.max(b, blinkShape(t - (B.deadpan + 0.08), { close: 0.12, hold: 0.1, open: 0.2 }));
-  b = Math.max(b, blinkShape(t - (B.sad + 0.6)));
+  let b = t < B.eyesOpen + 0.1 ? 1 - E.outQuad((t - B.eyesOpen) / 0.1) : 0;
+  for (const k of BLINKS_B) b = Math.max(b, blinkShape(t - k.t, k.opts));
   return b;
+}
+{ // self-check: no blink window within 0.15 s of an expression key's crossfade
+  for (const k of BLINKS_B) {
+    const o = { close: 0.055, hold: 0.03, open: 0.115, ...(k.opts || {}) }, t1 = k.t + o.close + o.hold + o.open;
+    for (const e of KEYS_B) { const e1 = e.t + (e.dur ?? 0.12); if (k.t < e1 + 0.15 && t1 > e.t - 0.15) console.warn(`blink at ${k.t} is within 0.15 s of the key at ${e.t}`); }
+  }
+}
+/** Lids stay curved mid-blink: the kit's lid line blends the open arch (upperCurve) into the closed «‿» line (-0.3) linearly,
+ *  so an arched lid goes straight (boxy) halfway. Here the visible arch E keeps the expression's own arch and bends to the
+ *  closed line only late (kc³): an arched lid stays arched, a flat (deadpan) lid stays flat and never bulges open.
+ *  The kit draws arch (1-kc)·upperCurve - 0.3·kc, so upperCurve = (E + 0.3·kc) / (1 - kc). Continuous at kc = 1. */
+function curvedBlink(p, b) {
+  if (b <= 0.001) return p;
+  for (const S of [p.L, p.R]) {
+    if (S.squeeze > 0.3) continue;
+    const kc = Math.max(clamp(S.close), b);
+    if (kc >= 0.995) continue;
+    const E = lerp(S.upperCurve, -0.3, kc * kc * kc);
+    S.upperCurve = Math.min(40, (E + 0.3 * kc) / (1 - kc));
+  }
+  return p;
 }
 
 // ------------------------------------------------------------------------------------------ the thumb (out of focus, over a third of the lens)
@@ -375,7 +429,7 @@ cam.appendChild(thumbCv);
 const ui = document.createElementNS(NS, 'svg');
 ui.setAttribute('width', W); ui.setAttribute('height', H); ui.setAttribute('viewBox', `0 0 ${W} ${H}`);
 css(ui, { position: 'absolute', left: '0', top: '0', overflow: 'visible', pointerEvents: 'none', filter: 'drop-shadow(0 2px 6px rgba(0,0,0,.35))' });
-const UI_Y = 548, PILL_Y = 1452, SHUT_Y = 1618;
+const UI_Y = POSTER ? 612 : 548, PILL_Y = 1452, SHUT_Y = 1618;   // poster: the top row sits lower, clear of the bigger hook box
 ui.innerHTML = `
   <g class="grid" stroke="#FFFFFF" stroke-opacity=".38" stroke-width="2">
     <line x1="360" y1="0" x2="360" y2="1920"/><line x1="720" y1="0" x2="720" y2="1920"/>
@@ -388,7 +442,8 @@ ui.innerHTML = `
   <g class="pmode" transform="translate(540 ${UI_Y})" opacity="0">
     <rect x="-112" y="-26" width="224" height="52" rx="26" fill="#FFFFFF"/>
     <text x="0" y="9" text-anchor="middle" font-family="JetBrains Mono" font-weight="600" font-size="24" letter-spacing="4" fill="#0B0B0B">PORTRAIT</text></g>
-  <g class="live" transform="translate(954 ${UI_Y})"><circle r="30" fill="none" stroke="#FFFFFF" stroke-width="4"/><circle r="13" fill="none" stroke="#FFFFFF" stroke-width="4"/></g>
+  <g class="hd" transform="translate(954 ${UI_Y})"><rect x="-38" y="-24" width="76" height="48" rx="12" fill="none" stroke="#FFFFFF" stroke-width="4"/>
+    <text x="0" y="9" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="25" fill="#FFFFFF">HD</text></g>
   <g class="af" opacity="0" stroke="#FFFFFF" stroke-width="5" fill="none" stroke-linecap="round"><path class="afp"/></g>
   <g class="bot"${POSTER ? ' display="none"' : ''}>
   <g class="pill" transform="translate(540 ${PILL_Y})">
@@ -424,13 +479,24 @@ function renderUI(t) {
   // shutter press
   const press = Math.max(...[B.flash, B.shutter2].map(ts => (t >= ts - 0.02 && t < ts + 0.14 ? Math.sin(clamp((t - ts + 0.02) / 0.16) * Math.PI) : 0)));
   U.sin.setAttribute('r', (60 - 12 * press).toFixed(1));
-  // AF box: locks onto the SOCK (portrait mode picks the wrong subject)
-  const afk = clamp((t - (B.portrait - 0.12)) / 0.12);
-  if (afk > 0 && t < B.toPost) {
-    const c = sockCentre();
-    const hs = lerp(150, 96, E.outBack(afk, 2)), L = 30;
-    const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => `M${(c[0] + sx * hs).toFixed(1)},${(c[1] + sy * hs - sy * L).toFixed(1)} L${(c[0] + sx * hs).toFixed(1)},${(c[1] + sy * hs).toFixed(1)} L${(c[0] + sx * hs - sx * L).toFixed(1)},${(c[1] + sy * hs).toFixed(1)}`).join(' ');
-    U.afp.setAttribute('d', corners); U.af.setAttribute('opacity', (afk * (1 - 0.35 * (Math.floor((t - B.portrait) * 8) % 2 === 0 && t < B.portrait + 0.4 ? 1 : 0))).toFixed(3));
+  // AF box: first on the bottle (the right subject), then it JUMPS to the sock and locks there with a pulse
+  // (portrait mode picks the wrong subject). Lock = the double click in the sound.
+  const AF_ON = B.portrait - 0.24, AF_JUMP = B.portrait - 0.1;
+  if (t >= AF_ON && t < B.toPost) {
+    const bc = proj(0, 0.72, FRONT_Z), sk = sockBox();
+    const bBox = [bc[0], bc[1], 150, 190], sBox = [sk.c[0], sk.c[1], sk.w / 2 + 26, sk.h / 2 + 30];
+    const j = E.outExpo(clamp((t - AF_JUMP) / 0.09));
+    let [cx, cy, hw, hh] = bBox.map((v, i) => lerp(v, sBox[i], j));
+    const appear = E.outBack(clamp((t - AF_ON) / 0.1), 2);
+    const pulse = [0, 0.07].reduce((a, d) => { const dt = t - (B.portrait + d); return a + (dt >= 0 ? 0.16 * Math.exp(-dt / 0.05) : 0); }, 0);
+    const sc = lerp(1.3, 1, appear) * (1 + pulse);
+    hw *= sc; hh *= sc;
+    const L = 36;
+    const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => `M${(cx + sx * hw).toFixed(1)},${(cy + sy * hh - sy * L).toFixed(1)} L${(cx + sx * hw).toFixed(1)},${(cy + sy * hh).toFixed(1)} L${(cx + sx * hw - sx * L).toFixed(1)},${(cy + sy * hh).toFixed(1)}`).join(' ');
+    U.afp.setAttribute('d', corners);
+    U.af.setAttribute('stroke-width', (5 + 22 * pulse).toFixed(2));
+    const blinkOff = t >= B.portrait + 0.03 && t < B.portrait + 0.05 ? 0.25 : 1;   // one quick blink between the two clicks
+    U.af.setAttribute('opacity', (clamp((t - AF_ON) / 0.04) * blinkOff).toFixed(3));
   } else U.af.setAttribute('opacity', '0');
 }
 
@@ -464,30 +530,37 @@ const hook = makeCaption('POV: إنت منتج…\nوصاحبك قرّر يصو�
 const cap2 = makeCaption('٣ لايكات…\nوحدة منهم أمّه', { y: 260 });
 const cap3 = makeCaption('ونفس المنتج… عند طشّ:', { y: 260 });
 stage.append(hook.el, cap2.el, cap3.el);
-const end = makeEndcard({ hero: 'منتجك يستاهل أحسن من فلاش الجوال.', heroLimeWord: 'أحسن', service: 'صور إعلانية وريلز لمنتجك' });
+const end = makeEndcard({ hero: 'منتجك يستاهل أحسن من فلاش الجوال.', heroLimeWord: 'أحسن', service: 'صور إعلانية وريلز لمنتجك',
+  duration: DURATION - T_EC0 });   // the slow push runs to the last frame (no dead hold before the loop)
 stage.appendChild(end.el);
 const fict = document.createElement('div'); fict.className = 'fict'; fict.lang = 'ar'; fict.dir = 'rtl'; fict.textContent = 'ليل: علامة خيالية للعرض';
 stage.appendChild(fict);
-const wipe = makeDotsWipe({ cy: 1000 });
+const wipe = makeDotsWipe({ cx: BUBBLE.cx, cy: BUBBLE.cy });
 stage.appendChild(wipe.el);
+// no lime rims on the reveal holes: the first "after" frames are a clean luxury image (the set-up of the serious ad)
+wipe.el.querySelector('.rims').style.display = 'none';
 if (POSTER) {
   const wm = document.createElement('div');
   css(wm, { position: 'absolute', left: '0', top: '1452px', width: '1080px', height: '228px', display: 'flex', alignItems: 'center', justifyContent: 'center' });
   const chip = document.createElement('div');
-  css(chip, { background: '#0B0B0B', borderRadius: '36px', padding: '30px 44px 26px', lineHeight: '0' });
-  chip.innerHTML = wordmarkSVG({ width: 190 });
+  css(chip, { background: '#0B0B0B', borderRadius: '34px', padding: '24px 40px 20px', lineHeight: '0', display: 'flex', flexDirection: 'column', alignItems: 'center' });
+  chip.innerHTML = wordmarkSVG({ width: 170 });
+  // the fictional-brand label on the cover too (BRIEF §3.4): LAYL is TASH's own demo brand
+  const lab = document.createElement('div'); lab.lang = 'ar'; lab.dir = 'rtl'; lab.textContent = 'ليل: علامة خيالية للعرض';
+  css(lab, { marginTop: '14px', fontFamily: '"IBM Plex Sans Arabic"', fontWeight: '500', fontSize: '28px', lineHeight: '1.3', color: '#8E9088', letterSpacing: '0', whiteSpace: 'nowrap', direction: 'rtl' });
+  chip.appendChild(lab);
   wm.appendChild(chip); stage.appendChild(wm);
 }
 const grainCv = document.createElement('canvas'); grainCv.id = 'grain'; grainCv.width = W; grainCv.height = H; stage.appendChild(grainCv);
 
-window.POV_EP1 = { cues: CUES, wipe: wipe.cues(T_WIPE), end: end.cues(T_END), layout: end.layout, captions: [hook.lines, cap2.lines, cap3.lines], caps: [hook, cap2, cap3].map(c => ({ top: c.top, bottom: c.bottom, w: c.w, size: c.size })) };
+window.POV_EP1 = { sockBox: () => sockBox(), cues: CUES, wipe: wipe.cues(T_WIPE), end: end.cues(T_END), layout: end.layout, captions: [hook.lines, cap2.lines, cap3.lines], caps: [hook, cap2, cap3].map(c => ({ top: c.top, bottom: c.bottom, w: c.w, size: c.size })) };
 
 // ------------------------------------------------------------------------------------------ seek
 function seek(t) {
   const frameNo = Math.round(t * FPS);
   const w = wipe.at(t, T_WIPE);
-  const inEnd = end.at(t, T_END);
-  if (inEnd) css(fict, { display: 'block', opacity: clamp((t - T_END - EC.small) / 0.2).toFixed(3) }); else fict.style.display = 'none';
+  const inEnd = t >= T_END ? end.at(t, T_EC0) : (end.at(-1, 0), false);
+  if (inEnd) css(fict, { display: 'block', opacity: clamp((t - T_EC0 - EC.small) / 0.2).toFixed(3) }); else fict.style.display = 'none';
   const showB = w.showB;
   const covered = w.phase === 'hold' || (w.phase === 'grow' && w.cover > 0.999);
   const before = !showB;
@@ -497,10 +570,11 @@ function seek(t) {
   cap2.at(t, B.cap2, B.scratch, { out: 'cut' });
   cap3.at(t, B.scratch, T_SHOWB, { out: 'cut' });
 
-  // the camera flash (3 white frames + 2 fading)
+  // the camera flash: 3 white frames, then the white veil decays exponentially (≈5 frames) over the harsh photo look
   const ps = before && t < B.toPost ? phoneSpec(Math.min(t, B.shutter2)) : null;
-  const fw = before && t >= B.flash && t < B.flash + 0.167 ? (t < B.flash + 0.1 ? 1 : 0.45) : 0;
-  flashEl.style.display = fw > 0 && !inEnd ? 'block' : 'none'; flashEl.style.opacity = fw;
+  const fdt = t - B.flash, veil = fdt >= 0.1 ? 0.56 * Math.exp(-(fdt - 0.1) / 0.045) : 0;
+  const fw = before && fdt >= 0 && t < B.toPost ? (fdt < 0.1 ? 1 : veil > 0.02 ? veil : 0) : 0;
+  flashEl.style.display = fw > 0 && !inEnd ? 'block' : 'none'; flashEl.style.opacity = fw.toFixed(3);
 
   // post card transition (5.25 → 5.5) and hold; freeze at the scratch
   const pk = before ? E.outCubic(clamp((t - B.toPost) / (B.postLand - B.toPost))) : 0;
@@ -512,21 +586,16 @@ function seek(t) {
   const rx = lerp(0, PH.x, pk), ry = lerp(0, PH.y, pk), rw = lerp(W, PH.w, pk), rh = lerp(H, PH.h, pk);
   css(photo, { left: rx.toFixed(2) + 'px', top: ry.toFixed(2) + 'px', width: rw.toFixed(2) + 'px', height: rh.toFixed(2) + 'px', borderRadius: (16 * pk).toFixed(1) + 'px' });
   css(cam, { transform: pk > 0 ? `translate(0px, ${(-CROP_TOP * PH.w / W * pk).toFixed(2)}px) scale(${s.toFixed(5)})` : 'none' });
-  const land = before && t >= B.postLand ? 1 + 0.035 * Math.exp(-(t - B.postLand) / 0.08) * Math.cos((t - B.postLand) * 34) : 1;
-  // slow push-in on the card while it sinks in, stopped dead by the record scratch (makes the freeze readable)
-  // (pinned at y 1340, so the «٣ لايكات» line stays above y 1500 and the card top stays under the caption)
-  const push = before && t >= B.postLand ? 1 + 0.025 * E.linear(clamp((Math.min(t, B.scratch) - B.postLand) / (B.scratch - B.postLand))) : 1;
-  const sc_ = land * push, dy_ = (1340 - 1010) * (1 - sc_);   // landing wobble pinned there too
-  post.style.transform = sc_ !== 1 ? `translate(0px, ${dy_.toFixed(2)}px) scale(${sc_.toFixed(4)})` : 'none';
   ui.style.display = before && t < B.toPost + 0.12 ? 'block' : 'none';
   ui.style.opacity = (1 - clamp((t - B.toPost) / 0.1)).toFixed(3);
   // (the camera UI is drawn after the GL pass below: the AF box projects through this frame's camera)
 
-  // thumb
-  const tin = E.outBack(clamp((t - B.thumbIn) / (B.thumbHit - B.thumbIn)), 1.3), tout = E.inCubic(clamp((t - B.thumbOut) / 0.2));
-  const tk = tin * (1 - tout);
+  // thumb: accelerates in and SLAMS onto the lens exactly at thumbHit (the thud), then a small squash rebound
+  const kin = clamp((t - B.thumbIn) / (B.thumbHit - B.thumbIn)), tin = 0.3 * kin + 0.7 * kin * kin;
+  const tout = E.inCubic(clamp((t - B.thumbOut) / 0.2));
+  const tk = tin * (1 - tout), reb = imp(t, B.thumbHit, 1, 0.22, 0.07);
   thumbCv.style.display = before && tk > 0.001 && t < B.toPost ? 'block' : 'none';
-  if (tk > 0.001) css(thumbCv, { transform: `translate(${lerp(-640, 0, tk).toFixed(1)}px, ${lerp(520, 0, tk).toFixed(1)}px)` });
+  if (tk > 0.001) css(thumbCv, { transform: `translate(${(lerp(-640, 0, tk) - 18 * reb).toFixed(1)}px, ${(lerp(520, 0, tk) + 14 * reb).toFixed(1)}px)` });
 
   // GL
   photo.style.display = inEnd ? 'none' : 'block';
@@ -551,7 +620,8 @@ function seek(t) {
       eyesOn = true;
       const { m } = eyesMatrix();
       eyesWrap.setAttribute('transform', m);
-      eyes.set({ expr: exprAt(t, KEYS_B), blink: blinkB(t), look: lookAt(t, LOOK_B), tear: clamp((t - B.tear) / 1.0) });
+      const bl = blinkB(t);
+      eyes.set({ expr: curvedBlink(exprAt(t, KEYS_B), bl), blink: bl, look: lookAt(t, LOOK_B), tear: clamp((t - B.tear) / 1.0) });
     } else if (t >= B.eyesPop) {
       eyesOn = true;
       const { m } = eyesMatrix();
@@ -561,11 +631,34 @@ function seek(t) {
     }
   }
   eyesWrap.style.display = eyesOn ? '' : 'none';
+
+  // the post: landing wobble + slow push (card), then the scale cut onto the face at the tear, the freeze punch on the scratch
+  let postT = 'none', postF = 'none';
+  if (inPost && !inEnd) {
+    if (t < B.tearCut) {
+      const land = t >= B.postLand ? 1 + 0.035 * Math.exp(-(t - B.postLand) / 0.08) * Math.cos((t - B.postLand) * 34) : 1;
+      // slow push-in on the card while it sinks in (pinned at y 1340, so the «٣ لايكات» line stays above y 1500)
+      const push = t >= B.postLand ? 1 + 0.012 * clamp((t - B.postLand) / (B.tearCut - B.postLand)) : 1;
+      const sc_ = land * push, dy_ = (1340 - 1010) * (1 - sc_);
+      if (sc_ !== 1) postT = `translate(0px, ${dy_.toFixed(2)}px) scale(${sc_.toFixed(4)})`;
+    } else {
+      const { p0 } = eyesMatrix(), s1 = PH.w / W;                          // the face in the card, in stage px (frozen photo)
+      const F = [PH.x + p0[0] * s1, PH.y + (p0[1] - CROP_TOP) * s1];
+      let Z = CUT.z * (1 + CUT.creep * clamp((Math.min(t, B.scratch) - B.tearCut) / (B.scratch - B.tearCut)));
+      const ft = t - B.scratch;
+      if (ft >= 0) Z *= ft < 1.5 / FPS ? CUT.punch : CUT.hold;
+      const O = [540, 1010], tx = CUT.gx - O[0] - Z * (F[0] - O[0]), ty = CUT.gy - O[1] - Z * (F[1] - O[1]);
+      postT = `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${Z.toFixed(4)})`;
+      if (ft >= 0) postF = ft < 1.5 / FPS ? 'saturate(0.45) contrast(1.06)' : 'saturate(0.75)';
+      window.POV_EP1.face = F;
+    }
+  }
+  post.style.transform = postT; post.style.filter = postF;
   // the sparkle on the cap at the wink
   const stK = t - B.wink;
   if (!inEnd && showB && stK >= 0 && stK < 0.5) {
     const c = proj(0.21, DIM.plateau + 0.33, 0.13);
-    const sc = 52 * Math.sin(Math.PI * clamp(stK / 0.5)) * (1 + 0.25 * Math.exp(-stK / 0.06));
+    const sc = 78 * Math.sin(Math.PI * clamp(stK / 0.5)) * (1 + 0.25 * Math.exp(-stK / 0.06));   // 1.5x: reads at phone size
     star.setAttribute('transform', `translate(${c[0].toFixed(1)} ${c[1].toFixed(1)}) rotate(${(stK * 160).toFixed(1)}) scale(${sc.toFixed(2)})`);
     star.style.display = '';
   } else star.style.display = 'none';

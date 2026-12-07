@@ -93,7 +93,10 @@ export function makeDotsWipe(opts = {}) {
       const y = pos[i].y + bob * (1 - g) + 8 * an;
       const vis = L < WIPE.open + 0.02;   // the swelling discs are replaced by the cover rect from the hold on
       d.lime.setAttribute('cx', pos[i].x); d.lime.setAttribute('cy', y.toFixed(1)); d.lime.setAttribute('r', vis ? Math.max(0, r).toFixed(1) : 0);
-      d.core.setAttribute('cx', pos[i].x); d.core.setAttribute('cy', y.toFixed(1)); d.core.setAttribute('r', vis ? Math.max(0, r - rim).toFixed(1) : 0);
+      // ink core only once the swell has begun (g > 0): while typing, the outBack pop-in pushes r past rim (= dotR) and
+      // would punch a 6–8 px ink pinhole into each lime dot
+      const coreR = vis && g > 0 ? Math.max(0, r - rim) : 0;
+      d.core.setAttribute('cx', pos[i].x); d.core.setAttribute('cy', y.toFixed(1)); d.core.setAttribute('r', coreR.toFixed(1));
     });
     // cover + reveal holes (right → left), each hole edge with a thin lime rim
     const showCover = L >= WIPE.cover;

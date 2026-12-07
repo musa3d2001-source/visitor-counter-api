@@ -1,7 +1,8 @@
 // EP2 LOCAL VARIANT of /18-pov-series/common/endcard.js (the kit file is untouched).
-// Only change: the stack order puts the sub chip («للطلاب») directly UNDER the wordmark (wm → sub → hero → service → cta →
+// Changes: (1) the stack order puts the sub chip («للطلاب») directly UNDER the wordmark (wm → sub → hero → service → cta →
 // handles), as the EP2 spec asks («طشّ wordmark with «للطلاب» under it»). Imports and the cue JSON resolve to the kit by
-// absolute URL. Everything else (timing, handles, animation, safe-zone self-check) is the kit's code, byte for byte.
+// absolute URL. (2) 7 Dec fix: «للطلاب» chip paper/smoke instead of lime; hero words start on the snap with a 0.04 s stagger.
+// Everything else (timing, handles, animation, safe-zone self-check) is the kit's code, byte for byte.
 // POV series — END CARD (ink, ~2.2 s, loop-friendly: no fade, the last frame is a held composed frame).
 // Stack (centred): طشّ wordmark (its lime dots type once, then the body wipes right→left and slams; shadda lands)
 // → hero line (Alexandria 800, paper, one lime word) → optional sub chip (e.g. «للطلاب») → service line
@@ -66,9 +67,10 @@ export function makeEndcard(p = {}) {
   });
   if (o.heroLimeWord && ![...limeSet].every(w => o.hero.split(' ').includes(w))) console.warn('endcard: heroLimeWord not found as whole word(s) in hero', o.heroLimeWord);
 
-  const sub = o.sub ? div(card, { left: '0', top: '0', display: 'inline-flex', alignItems: 'center', borderRadius: '999px', color: C.lime,
+  // EP2 FIX (7 Dec): the «للطلاب» chip is paper on a smoke rim, not lime, so «أحسن» and the CTA stay the only lime signals
+  const sub = o.sub ? div(card, { left: '0', top: '0', display: 'inline-flex', alignItems: 'center', borderRadius: '999px', color: C.paper,
     fontFamily: FONT.alexandria, fontWeight: '800', fontSize: '50px', lineHeight: '1', padding: '0.24em 0.64em 0.28em', whiteSpace: 'nowrap',
-    boxShadow: `inset 0 0 0 3px ${C.lime}`, direction: 'rtl', letterSpacing: '0' }, o.sub) : null;
+    boxShadow: `inset 0 0 0 3px ${C.smoke}`, direction: 'rtl', letterSpacing: '0' }, o.sub) : null;
   if (sub) { sub.dir = 'rtl'; sub.lang = 'ar'; }
 
   const service = o.service ? div(card, { left: '0', top: '0', width: '1080px', textAlign: 'center', direction: 'rtl', fontFamily: FONT.plex,
@@ -185,7 +187,8 @@ export function makeEndcard(p = {}) {
     const st = τ - EC.snap, amp = st > 0 && st < 0.3 ? 6 * Math.exp(-st * 20) : 0;
     shakeG.setAttribute('transform', `translate(${(Math.sin(st * 90) * amp).toFixed(2)} ${(Math.cos(st * 77) * amp).toFixed(2)})`);
     // lines: hero per word (right → left), then each line
-    heroWords.forEach((w, i) => rise(w, τ, EC.hero + i * 0.055, { dy: 44, dur: 0.48, blur: 10 }));
+    // EP2 FIX (7 Dec): the hero starts on the snap (0.06 s earlier) with a tighter stagger, so all 7 words are up ~0.15 s sooner
+    heroWords.forEach((w, i) => rise(w, τ, EC.snap + i * 0.04, { dy: 44, dur: 0.44, blur: 10 }));
     if (sub) rise(sub, τ, EC.sub, { dy: 0, dur: 0.32, blur: 0, scaleFrom: 0.6 });
     if (serviceIn) rise(serviceIn, τ, EC.service, { dy: 30 });
     rise(cta, τ, EC.cta, { dy: 26, dur: 0.4, blur: 0, scaleFrom: 0.86 });

@@ -1,6 +1,7 @@
 // POV EP1: final output pass with two looks.
 //   phone  (the "before"): cool white balance, flat contrast, sensor noise, auto-exposure, digital-zoom pixelation,
 //          a fake "portrait mode" blur driven by a WRONG subject mask (eats the cap, keeps the sock sharp), white flash.
+//          Once portrait locks, the masked "subject" (bottle body + sock) is sampled at full res, without the zoom pixels.
 //   studio (the "after"):  the LAYL grade (ACES, warm lifted blacks, vignette), as in 05-concept-ads/01-perfume-layl.
 // Deterministic: noise and dither are hashed from gl_FragCoord + frame index.
 import * as THREE from 'three';
@@ -36,12 +37,12 @@ export function makeOutput(W, H) {
       }
       vec3 tap(vec2 uv){ return texture2D(tDiffuse, uv).rgb; }
       void main(){
-        vec2 fc = gl_FragCoord.xy;
+        vec2 fc0 = gl_FragCoord.xy, fc = fc0;
         if (uPixel > 1.01) fc = (floor(fc / uPixel) + 0.5) * uPixel;      // digital zoom: chunky pixels
         vec2 uv = fc / uRes;
         vec3 c = tap(uv);
         if (uPortrait > 0.001) {
-          vec2 p = vec2(fc.x, uRes.y - fc.y);                                 // top-down px
+          vec2 p = vec2(fc0.x, uRes.y - fc0.y);                               // top-down px (full res: smooth mask edges)
           // the WRONG subject mask: bottle body (cut off above the shoulder → the cap blurs) + the sock
           float wob = (hash(floor(p / 9.0)) - 0.5) * 0.10;                    // ragged segmentation edge
           float mA = ell(p, uMaskA, uMaskARot, 0.05 + wob);
@@ -49,10 +50,13 @@ export function makeOutput(W, H) {
           mA *= smoothstep(-6.0, 10.0, side + wob * 60.0);
           float mB = ell(p, uMaskB, uMaskBRot, 0.08 + wob);
           float sharp = max(mA, mB);
+          float k = clamp(uPortrait * 1.6, 0.0, 1.0);
+          // the "subject" is rendered crisp at full res (no zoom pixels): the sock reads razor sharp against the mush
+          vec3 subj = mix(c, tap(fc0 / uRes), k);
           float R = uPortrait * 34.0; vec3 acc = vec3(0.0); float ang = 0.0, rad = 1.0;
           for (int i = 0; i < 40; i++) { acc += tap(uv + vec2(cos(ang), sin(ang)) * rad / uRes); ang += 2.39996323; rad = R * sqrt(float(i + 1) / 40.0); }
           vec3 blur = acc / 40.0;
-          c = mix(blur, c, mix(1.0, sharp, clamp(uPortrait * 1.6, 0.0, 1.0)));
+          c = mix(blur, subj, mix(1.0, sharp, k));
         }
         c *= uWB;
         if (uStudio > 0.5) {

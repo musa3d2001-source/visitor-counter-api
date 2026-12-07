@@ -7,6 +7,17 @@ import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'common'))
 from sfx import render_pov_mix, silly_groove, khaleeji_trap, SFX  # noqa: E402
+import numpy as np  # noqa: E402
+
+# EP2 local tweak (the kit is untouched): the wink 'ting' had a one-sample attack (a full-band click line in the
+# spectrogram). Give it a 3 ms raised-cosine fade-in. SFX is the kit's registry dict, so render_pov_mix picks this up.
+_ting_kit = SFX['ting']
+def _ting_soft(**args):
+    x = np.array(_ting_kit(**args), dtype=float); n = int(round(0.003 * 48000))
+    ramp = 0.5 - 0.5 * np.cos(np.pi * np.arange(n) / n)
+    x[:n] *= ramp[:, None] if x.ndim == 2 else ramp
+    return x
+SFX['ting'] = _ting_soft
 
 MUSIC = {'silly_groove': silly_groove, 'khaleeji_trap': khaleeji_trap}
 C = json.load(open(os.path.join(HERE, 'src', 'cues.json'), encoding='utf-8'))

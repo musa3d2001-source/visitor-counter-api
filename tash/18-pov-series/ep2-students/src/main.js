@@ -86,21 +86,26 @@ const thumbs = (function () {
     m += `<rect x="${x}" y="12" width="150" height="84" rx="5" fill="#FBFBF8" opacity="${i === 0 ? 1 : 0.9}"/>`;
   }
   m += `<rect x="826" y="8" width="158" height="92" rx="8" fill="none" stroke="${C.paper}" stroke-width="3.5"/>`;
-  m += `<g id="thB"><rect class="tb0" x="866" y="20" width="70" height="12" rx="3" fill="url(#thR)"/>
-    <rect class="tb1" x="880" y="40" width="70" height="7" rx="2" fill="#E3241B"/><rect class="tb2" x="885" y="52" width="55" height="9" rx="2" fill="#1F4FE0"/>
-    <rect class="tb3" x="870" y="66" width="80" height="6" rx="2" fill="#12A637"/><rect class="tb4" x="858" y="78" width="88" height="8" rx="2" fill="#8A2BE2"/>
-    <rect class="tb5" x="838" y="44" width="28" height="28" fill="#2F7BE8"/></g>
-    <g id="thA" style="display:none"><rect x="830" y="12" width="150" height="84" rx="5" fill="${C.paper}"/><circle cx="866" cy="44" r="18" fill="${C.lime}"/>
-    <rect x="906" y="26" width="60" height="10" rx="2" fill="${C.ink}"/><rect x="920" y="41" width="46" height="10" rx="2" fill="${C.ink}"/>
-    <rect x="841" y="74" width="40" height="15" rx="4" fill="none" stroke="${C.ink}" stroke-width="2"/><rect x="886" y="74" width="40" height="15" rx="4" fill="none" stroke="${C.ink}" stroke-width="2"/>
-    <rect x="931" y="74" width="40" height="15" rx="4" fill="none" stroke="${C.ink}" stroke-width="2"/></g>
-    <defs><linearGradient id="thR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF200"/><stop offset=".5" stop-color="#FF9A00"/><stop offset="1" stop-color="#FF3D00"/></linearGradient></defs>`;
+  // the live thumbnail of the messy slide: neutral grey lines + ONE accent (the WordArt bar), so the stack can never read as a
+  // striped flag at thumbnail size (owner note: no rainbow anywhere)
+  m += `<g id="thB"><rect class="tb0" x="866" y="20" width="70" height="12" rx="3" fill="#FF8A00"/>
+    <rect class="tb1" x="880" y="40" width="70" height="7" rx="2" fill="#8E9088"/><rect class="tb2" x="885" y="52" width="55" height="9" rx="2" fill="#6F716A"/>
+    <rect class="tb3" x="870" y="66" width="80" height="6" rx="2" fill="#8E9088"/><rect class="tb4" x="858" y="78" width="88" height="8" rx="2" fill="#6F716A"/>
+    <rect class="tb5" x="838" y="44" width="28" height="28" fill="#A9AAA3"/></g>
+    <g id="thA" style="display:none"><rect x="830" y="12" width="150" height="84" rx="5" fill="${C.paper}"/><circle cx="860" cy="47" r="19" fill="${C.lime}"/>
+    <rect x="907" y="22" width="54" height="9" rx="2" fill="${C.ink}"/><rect x="893" y="36" width="68" height="9" rx="2" fill="${C.ink}"/>
+    <rect x="921" y="52" width="40" height="5" rx="2" fill="#3E3E3A"/>
+    <rect x="846" y="75" width="36" height="18" rx="4" fill="none" stroke="${C.ink}" stroke-width="2"/><rect x="885.5" y="75" width="36" height="18" rx="4" fill="none" stroke="${C.ink}" stroke-width="2"/>
+    <rect x="925" y="75" width="36" height="18" rx="4" fill="none" stroke="${C.ink}" stroke-width="2"/></g>`;
   s.innerHTML = m;
   return { B: s.querySelector('#thB'), A: s.querySelector('#thA'), parts: [...s.querySelectorAll('#thB rect')] };
 })();
 
 // ============================================================ the slide: layers, eyes, content
 const inner = $('slideInner'), outer = $('slideOuter'), paper = $('paper'), before = $('before'), after = $('after');
+const contact = el('div', null, { style: { position: 'absolute', left: '-50px', top: (SH - 34) + 'px', width: (SW + 100) + 'px', height: '84px', opacity: '0',
+  background: 'radial-gradient(ellipse 50% 50% at 50% 46%, rgba(0,0,0,.78) 0%, rgba(0,0,0,.5) 42%, rgba(0,0,0,0) 74%)' } });
+$('slideWrap').insertBefore(contact, outer);
 const eyes = makeEyes({ size: 150 });
 inner.appendChild(eyes.el);
 const beforeOver = el('div', inner, { style: { position: 'absolute', left: '0', top: '0', width: SW + 'px', height: SH + 'px' } });
@@ -123,10 +128,13 @@ for (const e of [waBack, waFront]) css(e, { left: (-waW / 2) + 'px', top: (-waH 
 // ---- GAG 2: bullets (right edges kept ≤ x 830 so they stay out of the action rail), sweat, clip-art
 const BUL = [
   { cls: 'b1', right: 835, top: 168, rot: 0.8 }, { cls: 'b2', right: 830, top: 226, rot: -2.6 },
-  { cls: 'b3', right: 800, top: 330, rot: 0.0 }, { cls: 'b4', right: 800, top: 486, rot: 2.4 },
+  { cls: 'b3', right: 830, top: 322, rot: 0.0 }, { cls: 'b4', right: 800, top: 486, rot: 2.4 },
 ];
 const bullets = BUL.map((b, i) => {
-  const d = el('div', before, { class: 'bul ' + b.cls, lang: 'ar', dir: 'rtl' }, K.bullets[i]);
+  const d = el('div', before, { class: 'bul ' + b.cls, lang: 'ar', dir: 'rtl' });
+  const txt = K.bullets[i];
+  el('span', d, { class: 'bdot' }, txt.slice(0, 1)); d.appendChild(document.createTextNode(txt.slice(1)));
+  if (d.textContent !== txt) console.error('bullet text changed', d.textContent, txt);
   css(d, { right: (SW - b.right) + 'px', top: b.top + 'px', transformOrigin: '50% 100%' });
   return d;
 });
@@ -145,28 +153,31 @@ const clip = el('div', beforeOver, { class: 'clip' });
     g.fillRect(x, y, 1, 1);
   }
   g.fillStyle = '#FFFFFF'; g.fillRect(4, 3, 2, 1); g.fillRect(3, 4, 1, 2);
+  const img = el('img', null, { class: 'px', alt: '' }); img.src = cv.toDataURL('image/png');
+  clip.replaceChild(img, cv); await img.decode();
   el('div', clip, { class: 'wm' }, K.watermark);
 }
 
 // ---- THE AFTER: a TASH slide (paper, ink type, one lime accent: the sun the face lives in)
-const SUN = { x: 205, y: 212, r: 150 };
+const SUN = { x: 188, y: 218, r: 122 }, FACE_S = 0.66, RIGHT = 822;   // RIGHT: the after's text/card edge (slide x)
+const CARD = { w: 226, h: 126, top: 388, gap: 22 };
 const guides = svgIn(after, `<svg width="${SW}" height="${SH}" viewBox="0 0 ${SW} ${SH}" style="position:absolute;left:0;top:0;overflow:visible"></svg>`);
-const GUIDES = [['v', 56], ['v', 384], ['v', 884], ['h', 52], ['h', 400], ['h', 500]].map(([o, p], i) => {
+const GUIDES = [['v', RIGHT - 3 * CARD.w - 2 * CARD.gap], ['v', SUN.x + SUN.r], ['v', RIGHT], ['h', SUN.y - SUN.r], ['h', CARD.top], ['h', CARD.top + CARD.h]].map(([o, p], i) => {
   const l = el('svg:line', guides, { stroke: C.smoke, 'stroke-width': 2, 'stroke-dasharray': '10 8', opacity: 0.7 });
   return { o, p, l, from: (i % 2 ? 1 : -1) * (34 + 9 * i) };
 });
 const sunSvg = svgIn(after, `<svg width="${SW}" height="${SH}" viewBox="0 0 ${SW} ${SH}" style="position:absolute;left:0;top:0;overflow:visible">
-  <g class="rays"></g><circle class="disc" cx="${SUN.x}" cy="${SUN.y}" r="${SUN.r}" fill="${C.lime}"/></svg>`);
+  <g class="rays"></g><circle class="disc" cx="${SUN.x}" cy="${SUN.y}" r="0" fill="${C.lime}"/></svg>`);
 const disc = sunSvg.querySelector('.disc'), raysG = sunSvg.querySelector('.rays');
 const RAYS = Array.from({ length: 12 }, (_, i) => el('svg:line', raysG, { stroke: C.ink, 'stroke-width': 7, 'stroke-linecap': 'round' }));
 const titleWords = K.title.split(' ').map((w, i) => {
   const d = el('div', after, { class: 'title-w', lang: 'ar', dir: 'rtl' }, w);
-  css(d, { right: (SW - 872) + 'px', top: (46 + i * 100) + 'px' });
+  css(d, { right: (SW - RIGHT) + 'px', top: (54 + i * 92) + 'px' });
   return d;
 });
 if (titleWords.map(d => d.textContent).join(' ') !== K.title) console.error('title split changed the text');
 const subtitle = el('div', after, { class: 'subtitle', lang: 'ar', dir: 'rtl' }, K.subtitle);
-css(subtitle, { right: (SW - 874) + 'px', top: '262px' });
+css(subtitle, { right: (SW - RIGHT) + 'px', top: '248px' });
 const ICON = {   // simple line icons in a 56 × 56 box
   bulb: '<path pathLength="1" d="M28 8 C17 8 11 16 11 24 C11 31 15 35 19 39 V45 H37 V39 C41 35 45 31 45 24 C45 16 39 8 28 8 Z M21 51 H35"/>',
   gear: '<path pathLength="1" d="M28 17 A11 11 0 1 1 27.99 17 Z M28 5 V11 M28 45 V51 M5 28 H11 M45 28 H51 M11.7 11.7 L16 16 M40 40 L44.3 44.3 M11.7 44.3 L16 40 M40 16 L44.3 11.7"/>',
@@ -174,9 +185,9 @@ const ICON = {   // simple line icons in a 56 × 56 box
 };
 const cards = K.cards.map((txt, i) => {
   const d = el('div', after, { class: 'card' });
-  css(d, { left: (620 - i * 282) + 'px', top: '400px' });
+  css(d, { left: (RIGHT - CARD.w - i * (CARD.w + CARD.gap)) + 'px', top: CARD.top + 'px', width: CARD.w + 'px', height: CARD.h + 'px' });
   el('div', d, { class: 'lab', lang: 'ar', dir: 'rtl' }, txt);
-  const s = svgIn(d, `<svg width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="${C.ink}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">${[ICON.bulb, ICON.gear, ICON.pin][i]}</svg>`);
+  const s = svgIn(d, `<svg width="46" height="46" viewBox="0 0 56 56" fill="none" stroke="${C.ink}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">${[ICON.bulb, ICON.gear, ICON.pin][i]}</svg>`);
   return { d, path: s.querySelector('path') };
 });
 const sparkle = svgIn(afterOver, `<svg width="80" height="80" viewBox="-40 -40 80 80" style="position:absolute;left:0;top:0;overflow:visible">
@@ -186,15 +197,17 @@ const sparkle = svgIn(afterOver, `<svg width="80" height="80" viewBox="-40 -40 8
 const cursorClip = el('div', $('cam'), { style: { position: 'absolute', left: '36px', top: '500px', width: '1008px', height: '890px', overflow: 'hidden', borderRadius: '24px' } });
 const cursor = $('cursor'); cursorClip.appendChild(cursor);
 cursorClip.parentNode.insertBefore(cursorClip, $('vignette'));
-const clipDrag = { x: 236, y: 978 };    // page point of the clip-art centre at the drop (= slide 166, 316)
+const XS = [400, 330, 252, 228];        // the face's x after each bullet shoves it (slide px)
+const CLIP_AT = { x: XS[3] - 68, y: 316 };                         // the clip-art lands on the screen-left eye
+const clipDrag = { x: SX + CLIP_AT.x, y: SY + CLIP_AT.y };          // page point of the clip-art centre at the drop
 const CUR = [   // [t, x, y, ease] page coordinates of the cursor tip
   [0.00, 1070, 1080], [T.cursor_in, 1070, 1080, 'h'], [T.cursor_face, 552, 966, 'outCubic'],
   [0.86, 552, 966, 'h'], [0.98, 640, 1030, 'outExpo'], [T.cursor_back, 640, 1030, 'h'], [2.2, 790, 880, 'outCubic'],
   [2.47, 778, 942, 'outQuad'], [2.73, 792, 1010, 'outQuad'], [2.97, 760, 1112, 'outQuad'], [3.04, 740, 1100, 'h'],
   [3.14, 10, 1000, 'inQuad'], [T.clip_drag[0], 10, 1000, 'h'], [T.clip_drag[1], clipDrag.x + 52, clipDrag.y - 58, 'outCubic'],
   [3.56, clipDrag.x + 52, clipDrag.y - 58, 'h'], [3.92, TB_MAGIC.x + 6, TB_MAGIC.y + 4, 'inOutCubic'],
-  [6.6, TB_MAGIC.x + 6, TB_MAGIC.y + 4, 'h'], [6.78, 610, 1146, 'outCubic'], [7.98, 610, 1146, 'h'],
-  [10.2, 1070, 1060, 'h'], [10.6, 452, 946, 'outCubic'], [12.0, 446, 952, 'linear'],
+  [T.poke - 0.23, TB_MAGIC.x + 6, TB_MAGIC.y + 4, 'h'], [T.poke - 0.04, 610, 1146, 'outCubic'], [CUES.wipe.cut, 610, 1146, 'h'],
+  [T.cursor2[0], 1070, 1060, 'h'], [T.cursor2[1], 452, 946, 'outCubic'], [T.end, 446, 952, 'linear'],
 ];
 function cursorAt(t) {
   let i = 0; while (i < CUR.length - 1 && t >= CUR[i + 1][0]) i++;
@@ -208,7 +221,7 @@ function cursorState(t) {
   const p = cursorAt(t);
   if (t > T.cursor_face && t < 0.84) { const d = t - T.cursor_face; p.x += 10 * Math.sin(2 * Math.PI * 2.6 * d) * Math.min(1, d / 0.08); p.y += 7 * Math.sin(2 * Math.PI * 1.7 * d + 1); }   // hesitant hover
   if (t > 2.2 && t < 3.04) { p.x += 5 * Math.sin(t * 61); p.y += 4 * Math.cos(t * 47); }                                  // frantic
-  if (t > 10.6) { const d = t - 10.6; p.y += 6 * Math.sin(2 * Math.PI * 0.9 * d); }                                      // idle drift
+  if (t > T.cursor2[1]) { const d = t - T.cursor2[1]; p.y += 6 * Math.sin(2 * Math.PI * 0.9 * d); }                      // idle drift
   let press = 0; for (const c of CLICKS) { const d = t - c; if (d >= 0 && d < 0.1) press = Math.max(press, d < 0.035 ? 1 : 1 - (d - 0.035) / 0.065); }
   const vis = (t >= T.cursor_in && t < T.cap_tash[1]) || (t >= T.cursor2[0] && t < T.end);
   return { ...p, press, vis };
@@ -216,16 +229,16 @@ function cursorState(t) {
 
 const dust = el('div', $('cam'), { style: { position: 'absolute', left: '0', top: '0', width: '1080px', height: '1920px', pointerEvents: 'none' } });
 $('cam').insertBefore(dust, cursorClip);
-const PUFF = (() => { const r = rng(77); return Array.from({ length: 22 }, (_, i) => {
-  const side = i % 2 ? 1 : -1, u = r();
-  const p = { x0: lerp(110, 970, u), vx: side * lerp(40, 170, r()) + (u - 0.5) * 120, vy: -lerp(30, 120, r()), r: lerp(30, 64, r()), d: r() * 0.06 };
-  p.e = el('div', dust, { style: { position: 'absolute', left: '0', top: '0', width: (2 * p.r) + 'px', height: (2 * p.r) + 'px', borderRadius: '50%', background: 'radial-gradient(circle at 50% 55%, rgba(214,214,204,.95) 0%, rgba(214,214,204,.55) 45%, rgba(214,214,204,0) 72%)' } });
+const PUFF = (() => { const r = rng(77); return Array.from({ length: 8 }, (_, i) => {
+  const side = i % 2 ? 1 : -1, edge = side < 0 ? SX : SX + SW;       // the slide's two side edges (where they meet the floor)
+  const p = { x0: edge - side * lerp(6, 70, r()), vx: side * lerp(50, 120, r()), vy: -lerp(18, 56, r()), r: lerp(11, 22, r()), d: r() * 0.04 };
+  p.e = el('div', dust, { style: { position: 'absolute', left: '0', top: '0', width: (2 * p.r) + 'px', height: (2 * p.r) + 'px', borderRadius: '50%', background: 'radial-gradient(circle at 50% 55%, rgba(214,214,204,.9) 0%, rgba(214,214,204,.5) 45%, rgba(214,214,204,0) 72%)' } });
   return p; }); })();
 function renderDust(t) {
-  const on = t >= T.thud && t < T.thud + 0.75 && t < CUES.wipe.cut;
+  const on = t >= T.thud && t < T.thud + 0.4 && t < CUES.wipe.cut;
   dust.style.display = on ? '' : 'none'; if (!on) return;
-  PUFF.forEach(p => { const d = Math.max(0, t - T.thud - p.d), k = 1 - Math.exp(-d / 0.16), g = 0.45 + 0.9 * E.outCubic(clamp(d / 0.4));
-    css(p.e, { transform: `translate(${f2(p.x0 + p.vx * k - p.r)}px, ${f2(SY + SH - 10 + p.vy * k - p.r)}px) scale(${g.toFixed(3)})`, opacity: (0.7 * clamp(d / 0.04) * (1 - clamp((d - 0.12) / 0.55))).toFixed(3) }); });
+  PUFF.forEach(p => { const d = Math.max(0, t - T.thud - p.d), k = 1 - Math.exp(-d / 0.12), g = 0.5 + 0.7 * E.outCubic(clamp(d / 0.3));
+    css(p.e, { transform: `translate(${f2(p.x0 + p.vx * k - p.r)}px, ${f2(SY + SH - 8 + p.vy * k - p.r)}px) scale(${g.toFixed(3)})`, opacity: (0.75 * clamp(d / 0.03) * (1 - clamp((d - 0.1) / 0.25))).toFixed(3) }); });
 }
 
 // ============================================================ captions, end card, grain, wipe (wipe LAST)
@@ -249,6 +262,18 @@ window.EP2 = { cues: CUES, captions: { hook: hook.lines, transitions: capTr.line
 const WORRIED = (() => { const p = blendPose(pose('sad'), pose('shock'), 0.3); p.pop = 0.1; p.name = 'worried'; return p; })();
 const SKEPTIC = (() => { const p = pose('neutral'); for (const s_ of ['L', 'R']) Object.assign(p[s_], { lower: 0.3, lowerCurve: -0.1, upper: 0.08, browY: 0.12, browAngle: 0.22, browArch: 0.02 }); p.pop = 0.08; p.name = 'skeptic'; return p; })();
 const B = T.bullets;
+const COOLF = pose('cool', { flip: true });                         // half-lids, screen-RIGHT brow up
+const CALM = (() => { const p = pose('cool', { flip: true }); p.R = { ...p.R, browY: p.L.browY, browArch: p.L.browArch, browAngle: p.L.browAngle }; p.name = 'calm'; return p; })();
+// THE WINK: the screen-LEFT eye (its brow is already low) shuts with a cheek push; the screen-right brow stays up and the
+// open eye stays calm (lower lid ≤ 0.15, never slicing the pupil). Blended in by its own eased weight in seek().
+const WINK = (() => { const p = pose('cool', { flip: true });
+  p.L = { ...p.L, close: 1, lower: 0.14, lowerCurve: 0.3, browY: 0.16, browAngle: 0.18, browArch: 0.06 };
+  p.R = { ...p.R, upper: 0.32, upperCurve: 0.12, upperTilt: -0.04, lower: 0.1, lowerCurve: 0.1, pupil: 1.0, browY: -0.42, browArch: 0.5, browAngle: -0.22 };
+  p.name = 'wink'; return p; })();
+function winkK(t) {   // 0 → 1 (shut) → 0: close 0.15 s outCubic from T.wink, open 0.16 s inOutSine from wink_hold[1]
+  if (t < T.wink) return 0;
+  return E.outCubic(seg(t, T.wink, T.wink + 0.15)) * (1 - E.inOutSine(seg(t, T.wink_hold[1], T.wink_hold[1] + 0.16)));
+}
 const KEYS = [
   { t: 0, expr: 'sleepy' },
   { t: T.notice, expr: WORRIED, dur: 0.1 },
@@ -266,12 +291,15 @@ const KEYS = [
   { t: T.faint, expr: 'faint', dur: 0.08 },
   // after (the slide is "the same" slide, refreshed)
   { t: CUES.wipe.cut, expr: 'sleepy', dur: 0.01, pop: 0 },
-  { t: T.cool - 0.02, expr: 'cool', dur: 0.1, pop: -0.12 },
-  { t: T.proud, expr: 'cool', flip: true, dur: 0.14, pop: 0.1 },
-  { t: T.wink, expr: 'wink', flip: true, dur: 0.07, pop: 0.16 },
-  { t: T.wink_hold[1], expr: 'cool', flip: true, dur: 0.12 },
+  { t: T.cool - 0.02, expr: CALM, dur: 0.1, pop: -0.12 },
+  { t: T.proud, expr: COOLF, dur: 0.14, pop: 0.1 },
+  // the wink itself is blended in seek() (winkK); these keys only add its squash/stretch: a 2-frame stretch of
+  // anticipation, a squash as the lid lands, a small one as it opens
+  { t: T.wink - 0.067, expr: COOLF, dur: 0.01, pop: -0.12 },
+  { t: T.wink + 0.06, expr: COOLF, dur: 0.01, pop: 0.14 },
+  { t: T.wink_hold[1] + 0.08, expr: COOLF, dur: 0.01, pop: 0.05 },
 ];
-const BLINKS = [[2.0, { close: 0.09, hold: 0.08, open: 0.16 }], [9.42, {}], [11.5, {}], [11.74, {}]];
+const BLINKS = [[2.0, { close: 0.09, hold: 0.08, open: 0.16 }], [T.cards[1] + 0.02, {}]];
 function blinkV(t) {
   let b = 0;
   b = Math.max(b, blinkShape(t - 0.06, { close: 0.16, hold: 0.08, open: 0.16 }));     // the slow yawn-blink
@@ -282,12 +310,13 @@ function blinkV(t) {
 // face position inside the slide (x, y) and its scale
 function faceAt(t) {
   if (t >= CUES.wipe.cut) {
-    const k = E.inOutCubic(seg(t, T.sun[0], T.sun[0] + 0.36));
-    return { x: lerp(470, SUN.x, k), y: lerp(286, SUN.y + 6, k), s: lerp(1, 0.78, k) };
+    // position: inOutCubic over the whole move; scale: the SAME clock as the disc's bloom, so the face shrinks as fast as
+    // the disc grows behind it (the eyes stay on the disc from its 2nd frame on)
+    const k = E.inOutCubic(seg(t, T.sun[0], T.sun[1])), ks = E.outCubic(seg(t, T.sun[0], T.sun[0] + 0.24));
+    return { x: lerp(470, SUN.x, k), y: lerp(286, SUN.y + 6, k), s: lerp(1, FACE_S, ks), k };
   }
   let x = 470, y = 286;
   y += 44 * E.outExpo(seg(t, T.slam, T.slam + 0.05)) - 6 * E.inOutSine(seg(t, T.slam + 0.05, T.slam + 0.4));   // pushed down by the slam
-  const XS = [400, 336, 276, 236];
   B.forEach((b, i) => { const k = E.outBack(seg(t, b, b + 0.13), 2.2); x = lerp(x, XS[i], k); });      // shoved aside by the bullets
   return { x, y, s: 1 };
 }
@@ -310,10 +339,10 @@ function lookTarget(t, cur, face) {
   if (t < T.admire) return { x: -0.15, y: 0.05, cross: 0 };
   if (t < T.proud) return { x: 0.9, y: -0.4, cross: 0 };            // admires its own title
   if (t < T.cursor2[0] + 0.3) return { x: 0, y: 0, cross: 0 };
-  if (t < T.wink + 0.4) return toCursor();
-  return { x: 0.05, y: 0.02, cross: 0 };
+  if (t < T.wink_hold[1] + 0.12) { const c = toCursor(); return { x: c.x, y: Math.min(c.y, -0.06), cross: 0 }; }
+  return { x: 0.02, y: -0.02, cross: 0 };
 }
-const LOOK_BREAKS = [T.cursor_in + 0.25, T.slam, T.look_up, T.deadpan, T.cursor_back + 0.05, 3.1, T.clip_drop, T.t_spin[0], CUES.wipe.cut, T.admire, T.proud, T.cursor2[0] + 0.3, T.wink + 0.4];
+const LOOK_BREAKS = [T.cursor_in + 0.25, T.slam, T.look_up, T.deadpan, T.cursor_back + 0.05, 3.1, T.clip_drop, T.t_spin[0], CUES.wipe.cut, T.admire, T.proud, T.cursor2[0] + 0.3, T.wink_hold[1] + 0.12];
 function lookAt2(t, cur, face) {   // saccade (0.09 s outExpo) from wherever the previous target was at each break
   const now = lookTarget(t, cur, face);
   let tb = null; for (const b of LOOK_BREAKS) if (t >= b) tb = b;
@@ -391,20 +420,22 @@ function renderBefore(t) {
     if (t < b - 0.1) { e.style.display = 'none'; return; }
     e.style.display = '';
     const y = -86 * (1 - k * k), d = decay(t, b, 0.05, 5);
-    css(e, { opacity: clamp(k * 3).toFixed(3), transform: `translateY(${f2(y)}px) rotate(${f2(BUL[i].rot + 3 * d)}deg) scale(${(1 + 0.1 * d).toFixed(4)}, ${(1 - 0.16 * d).toFixed(4)})` });
+    // the drop is masked at the bullet's own row line, so it never draws over the bullet above it
+    css(e, { opacity: clamp(k * 3).toFixed(3), transform: `translateY(${f2(y)}px) rotate(${f2(BUL[i].rot + 3 * d)}deg) scale(${(1 + 0.1 * d).toFixed(4)}, ${(1 - 0.16 * d).toFixed(4)})`,
+      clipPath: y < -0.5 ? `inset(${f2(-y + 8)}px -60px -60px -60px)` : 'none' });
   });
   // sweat bead on the strain
   { const k = seg(t, ...T.sweat); const on = t >= T.sweat[0] && t < T.t_spin[0];
     sweat.style.display = on ? '' : 'none';
     if (on) { const f = faceAt(t); const g = E.outBack(seg(t, T.sweat[0], T.sweat[0] + 0.14), 2.2), fall = E.inQuad(seg(t, T.sweat[0] + 0.25, T.sweat[1]));
-      css(sweat, { transform: `translate(${f2(f.x + 150 + 6 * fall)}px, ${f2(f.y - 86 + 150 * fall)}px) scale(${(g * (1 + 0.2 * fall)).toFixed(3)}, ${(g * (1 + 0.35 * fall)).toFixed(3)})`, opacity: (1 - seg(k, 0.85, 1)).toFixed(3) }); } }
+      css(sweat, { transform: `translate(${f2(f.x + 120 + 6 * fall)}px, ${f2(f.y - 86 + 150 * fall)}px) scale(${(g * (1 + 0.2 * fall)).toFixed(3)}, ${(g * (1 + 0.35 * fall)).toFixed(3)})`, opacity: (1 - seg(k, 0.85, 1)).toFixed(3) }); } }
   // clip-art: dragged in off the canvas, dropped over the screen-left eye; flung off during the spin
   { const on = t >= T.clip_drag[0] && t < T.t_spin[1];
     clip.style.display = on ? '' : 'none';
     if (on) {
       const cur = cursorAt(Math.min(t, T.clip_drag[1]));
       let x = cur.x - 52 - SX, y = cur.y + 58 - SY, rot = -9 + 4 * seg(t, ...T.clip_drag), s = 1.04;
-      if (t >= T.clip_drag[1]) { const k = seg(t, T.clip_drag[1], T.clip_drop); x = lerp(x, 166, k); y = lerp(y, 316, E.inQuad(k)); s = lerp(1.04, 1, k); }
+      if (t >= T.clip_drag[1]) { const k = seg(t, T.clip_drag[1], T.clip_drop); x = lerp(x, CLIP_AT.x, k); y = lerp(y, CLIP_AT.y, E.inQuad(k)); s = lerp(1.04, 1, k); }
       if (t >= T.clip_drop) { const d = decay(t, T.clip_drop, 0.05, 4.5); rot = -5; s = 1 - 0.08 * d; }
       const fly = seg(t, T.t_spin[0] + 0.15, T.t_spin[1]);   // flung off by the spin
       if (fly > 0) { x -= 1500 * E.inQuad(fly); y -= 520 * fly; rot -= 540 * fly; }
@@ -426,15 +457,18 @@ function renderAfter(t) {
     g.l.setAttribute('opacity', (0.75 * a).toFixed(3));
   });
   void gIn;
-  // the sun (the one lime accent): grows behind the face as the face takes its place
-  const sk = seg(t, T.sun[0] + 0.1, T.sun[1]);
-  disc.setAttribute('r', f2(SUN.r * E.outBack(sk, 1.5)));
+  // the sun (the one lime accent): blooms behind the face and travels WITH it (one centre, one eased value) to its place
+  { const f = faceAt(t), sk = seg(t, T.sun[0], T.sun[0] + 0.24);
+    disc.setAttribute('cx', f2(f.x)); disc.setAttribute('cy', f2(f.y - 6 * (f.k ?? 1)));
+    disc.setAttribute('r', f2(SUN.r * (sk <= 0 ? 0 : E.outBack(sk, 1.5)))); }
   RAYS.forEach((r, i) => {
     const k = E.outCubic(clamp((t - T.rays[0] - i * 0.022) / 0.22)), a = i * Math.PI / 6 + 0.12 * (t - T.rays[0]);
-    const r0 = SUN.r + 16, r1 = r0 + 20 * k;
+    const r0 = SUN.r + 12, r1 = r0 + 14 * k;
     r.setAttribute('x1', f2(SUN.x + r0 * Math.cos(a))); r.setAttribute('y1', f2(SUN.y + r0 * Math.sin(a)));
     r.setAttribute('x2', f2(SUN.x + r1 * Math.cos(a))); r.setAttribute('y2', f2(SUN.y + r1 * Math.sin(a)));
-    r.setAttribute('opacity', k > 0.01 ? '1' : '0');
+    const glint = t > T.ting - 0.03 && t < T.ting + 0.31, ga = Math.atan2(-64 - 6, -108);          // the glint's direction from the disc centre
+    const near = glint && Math.abs(Math.atan2(Math.sin(a - ga), Math.cos(a - ga))) < 0.3;
+    r.setAttribute('opacity', k > 0.01 && !near ? '1' : '0');
   });
   // title: per word, right → left, rise behind a mask (crisp, no blur)
   titleWords.forEach((w, i) => {
@@ -449,15 +483,18 @@ function renderAfter(t) {
     const ik = E.inOutSine(seg(t, T.icons[0] + i * 0.08, T.icons[0] + i * 0.08 + 0.42));
     c.path.setAttribute('stroke-dasharray', '1 1'); c.path.setAttribute('stroke-dashoffset', (1 - ik).toFixed(4));
   });
-  // the wink's glint
-  { const k = seg(t, T.wink, T.wink + 0.34); const on = k > 0 && k < 1;
+  // the wink's glint: one ink star just past the outer end of the winking (screen-left) eye's brow, on the ting
+  { const k = seg(t, T.ting - 0.03, T.ting + 0.34); const on = k > 0 && k < 1;
     sparkle.style.display = on ? '' : 'none';
     if (on) { const f = faceAt(t); const s = E.outBack(seg(k, 0, 0.4), 2.4) * (1 - E.inQuad(seg(k, 0.6, 1)));
-      css(sparkle, { transform: `translate(${f2(f.x + 128)}px, ${f2(f.y - 92)}px) rotate(${f2(40 * k)}deg) scale(${(0.7 * s).toFixed(3)})` }); } }
+      css(sparkle, { transform: `translate(${f2(f.x - 108 - 40)}px, ${f2(f.y - 64 - 40)}px) rotate(${f2(-40 * k)}deg) scale(${(0.56 * s).toFixed(3)})` }); } }
 }
 
 let lastShowB = null;
 const AFTER_LIFT = 140;
+const CAM_O = { x: 540, y: 930 };       // = #cam transform-origin
+// (the spin, flip and yank get shutter motion blur by sub-frame accumulation in src/shutter.mjs, after the render)
+function outerTransform(S) { return `translate(${f2(S.tx)}px, ${f2(S.ty)}px) perspective(1800px) rotateY(${f2(S.ry)}deg) rotate(${f2(S.rz)}deg) scale(${S.sc.toFixed(4)})`; }
 function seek(t) {
   if (POSTER) t = Number(Q.get('t') || 3.72);
   const w = wipe.at(t, CUES.wipe.t0);
@@ -470,16 +507,24 @@ function seek(t) {
     thumbs.B.style.display = showB ? 'none' : ''; thumbs.A.style.display = showB ? '' : 'none';
     lastShowB = showB;
   }
-  // camera: a slow creep, impact shakes (3 in the whole piece), a push into the cut to the end card
-  let cs = showB ? lerp(1.035, 1.09, E.inOutSine(seg(t, 8.3, T.push[0]))) + 0.03 * E.inQuad(seg(t, ...T.push)) : 1 + 0.035 * seg(t, 0, 7.0);
+  // camera: a slow creep, impact shakes (3 in the whole piece), then a real 7 % push on the winking face into the cut
+  const face = faceAt(t);
+  let cs = showB ? lerp(1.035, 1.07, E.inOutSine(seg(t, T.stand[0] + 0.2, T.push[0]))) : 1 + 0.035 * seg(t, 0, 7.0);
   let shx = 0, shy = 0;
   for (const [ti, amp] of impacts) { const d = t - ti; if (d > 0 && d < 0.3) { const a = amp * Math.exp(-d / 0.055); shx += Math.sin(d * 90) * a; shy += Math.cos(d * 77) * a; } }
   if (showB) shy -= AFTER_LIFT;          // the after is reframed higher behind the wipe's hidden cut (keeps its type off the action rail)
+  if (showB && t > T.push[0]) {          // push about the face's on-screen point (it stays put, everything else grows away)
+    const pk = 1 + 0.07 * E.inOutSine(seg(t, ...T.push));
+    const Fx = CAM_O.x + (SX + face.x - CAM_O.x) * cs + shx, Fy = CAM_O.y + (SY + face.y - CAM_O.y) * cs + shy;
+    shx = pk * shx + (1 - pk) * (Fx - CAM_O.x); shy = pk * shy + (1 - pk) * (Fy - CAM_O.y); cs *= pk;
+  }
   if (POSTER) { cs = 1.1; shy = 96; }
   $('cam').style.transform = `translate(${f2(shx)}px, ${f2(shy)}px) scale(${cs.toFixed(5)})`;
   // the slide
   const S = slideTransforms(t);
-  outer.style.transform = `translate(${f2(S.tx)}px, ${f2(S.ty)}px) perspective(1800px) rotateY(${f2(S.ry)}deg) rotate(${f2(S.rz)}deg) scale(${S.sc.toFixed(4)})`;
+  outer.style.transform = outerTransform(S);
+  // contact shadow under the fainted slide (only while it lies flat)
+  contact.style.opacity = !showB ? (clamp((S.rx - 35) / 30) * (1 - seg(t, CUES.wipe.cut - 0.01, CUES.wipe.cut))).toFixed(3) : '0';
   inner.style.transform = `perspective(1000px) rotateX(${f2(S.rx)}deg) scale(${(1 + S.sq * 0.45).toFixed(4)}, ${(1 - S.sq).toFixed(4)})`;
   const cp = checkerPath(t); inner.style.clipPath = cp || 'none';
   const backside = Math.cos(S.ry * Math.PI / 180) < 0;   // the flip's back face: a plain slide back, no mirrored type
@@ -488,10 +533,12 @@ function seek(t) {
   if (!showB) renderBefore(t); else renderAfter(t);
   renderDust(t);
   // the eyes
-  const face = faceAt(t), cur = cursorState(t), look = lookAt2(t, cur, face);
+  const cur = cursorState(t), look = lookAt2(t, cur, face);
   eyes.place(face.x, face.y);
   const tear = t < 3.62 ? 0 : t < 3.86 ? 0.3 * seg(t, 3.62, 3.86) : t < T.t_spin[0] ? 0.3 + 0.68 * E.inQuad(seg(t, 3.86, 4.2)) : 0;
-  eyes.set({ expr: exprAt(t, KEYS), blink: blinkV(t), look, cross: look.cross, spin: (t - T.dizzy[0]) * 640, tear, scale: face.s,
+  let P = exprAt(t, KEYS); const wk = winkK(t);
+  if (wk > 0) { const sq = P.squash; P = blendPose(P, WINK, wk); P.squash = sq; }
+  eyes.set({ expr: P, blink: blinkV(t), look, cross: look.cross, spin: (t - T.dizzy[0]) * 640, tear, scale: face.s,
     pupil: t >= T.clip_drop && t < T.t_spin[0] ? 1.12 : 1 });
   // the cursor
   cursor.style.display = cur.vis ? '' : 'none';

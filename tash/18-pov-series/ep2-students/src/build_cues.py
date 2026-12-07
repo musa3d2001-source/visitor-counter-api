@@ -50,30 +50,34 @@ T = dict(
     t_bounce=[5.47, 6.12], bounce_lands=[5.767, 5.933, 6.067],
     dizzy=[4.62, 6.2],
     # faint
-    faint=6.2, tip=[6.25, 6.533], thud=6.533, faint_hold=[6.533, 6.93], poke=6.8,
-    # the turn
-    cap_tash=[6.93, 7.96], scratch=6.93,
-    wipe=7.12,                    # dots-wipe t0: ticks +.16/.25/.34, swell +.52, cover +.84, hidden cut +.86, DROP +.88 = 8.0
-    # THE AFTER
-    stand=[8.0, 8.5], cool=8.36, grid=[8.4, 9.7], sun=[8.5, 8.92], rays=[8.78, 9.15],
-    title=[8.62, 8.75], subtitle=9.0, cards=[9.2, 9.3, 9.4], icons=[9.3, 9.8],
-    admire=9.8, proud=10.15, cursor2=[10.2, 10.6], wink=10.8, wink_hold=[10.8, 11.15], push=[11.5, 12.0],
+    faint=6.2, tip=[6.25, 6.533], thud=6.533, faint_hold=[6.533, 6.8333], poke=6.7,   # poke f201, then 0.13 s of nothing
+    # the turn (FIX 7 Dec: caption + scratch 3 f earlier and the wipe 3 f later, so the turn line reads 1.23 s)
+    cap_tash=[6.8333, 8.06], scratch=6.8333,   # f205; out at the wipe's full cover
+    wipe=7.22,                    # dots-wipe t0: ticks +.16/.25/.34, swell +.52, cover +.84, hidden cut +.86, DROP +.88 = 8.1
+    # THE AFTER (everything +0.1 s with the wipe)
+    stand=[8.1, 8.6], cool=8.46, grid=[8.5, 9.8], sun=[8.6, 8.96], rays=[8.96, 9.3],   # sun: disc locked to the face
+    title=[8.8, 8.93], subtitle=9.1, cards=[9.3, 9.4, 9.5], icons=[9.4, 9.9],
+    admire=9.9, proud=10.25, cursor2=[10.3, 10.7],
+    wink=10.9,                    # lid starts to close (2-frame stretch before it); closed by ~11.0
+    ting=11.0,                    # the ting lands as the lid lands (f330)
+    wink_hold=[10.9, 11.3667],    # the lid opens from 11.367 (0.16 s); ~0.43 s fully shut
+    push=[10.95, 11.85],          # a real 7 % push on the face, still moving at the cut
     # END CARD
-    end=12.0, end_dur=2.3,
+    end=11.8, end_dur=2.3,        # f354; 14.1 s = 423 frames
 )
 DUR = round(T['end'] + T['end_dur'], 4)        # 14.3 s = 429 frames
 WIPE = dict(ticks=[0.16, 0.25, 0.34], whoosh=0.52, cover=0.84, cut=0.86, drop=0.88, end=1.3)   # = common/dotswipe.js WIPE
 EC = json.load(open(os.path.join(HERE, '..', '..', 'common', 'endcard-cues.json')))
 TW = T['wipe']
-assert abs(TW + WIPE['drop'] - 8.0) < 1e-9, 'the drop must land on f240'
+assert abs(TW + WIPE['drop'] - 8.1) < 1e-9, 'the drop must land on f243'
 
 # ---------------------------------------------------------------- beats (for SCRIPT.md and the review stills)
 BEATS = [
     dict(id='B0_intro', t0=0.0, t1=T['slam'], buys='a sleepy slide at 3 a.m.; the cursor hovers right in its face; its pupils cross on it'),
-    dict(id='B1_wordart', t0=T['slam'], t1=T['bullets'][0], buys='GAG 1: rainbow WordArt «مُقدّمة» slams on its forehead; shock hold, then a deadpan look to camera'),
+    dict(id='B1_wordart', t0=T['slam'], t1=T['bullets'][0], buys='GAG 1: loud yellow-orange WordArt «مُقدّمة» with a blue 3D extrusion slams on its forehead; shock hold, then a deadpan look to camera'),
     dict(id='B2_bullets', t0=T['bullets'][0], t1=T['cap_transitions'][0], buys='GAG 2: four ugly bullets shove the face aside, one overflows; pixel clip-art with SAMPLE covers one eye; the other eye pleads'),
     dict(id='B3_transitions', t0=T['cap_transitions'][0], t1=T['faint'], buys='GAG 3: spin, flip, checkerboard, bounce; dizzy spirals'),
-    dict(id='B4_faint', t0=T['faint'], t1=T['cap_tash'][0], buys='it tips over backwards, x_x, thud, dust; the cursor pokes it: nothing'),
+    dict(id='B4_faint', t0=T['faint'], t1=T['cap_tash'][0], buys='it tips over backwards, x_x, thud, two small dust puffs at its sides; the cursor pokes it: nothing'),
     dict(id='B5_turn', t0=T['cap_tash'][0], t1=TW + WIPE['drop'], buys='record scratch; «ونفس السلايد… عند طشّ:»; the TASH typing-dots wipe'),
     dict(id='B6_after', t0=TW + WIPE['drop'], t1=T['end'], buys='it stands up refreshed; a TASH slide assembles around its face (the face becomes the sun); it winks at the cursor'),
     dict(id='B7_end', t0=T['end'], t1=DUR, buys='end card: hero, service, CTA, handles, طشّ + «للطلاب»'),
@@ -116,7 +120,7 @@ SFX = [
     # faint
     dict(sfx='whoosh_fast', t=T['thud'] - 0.03, align='hit', args=dict(d=0.26, pan_from=0.0, pan_to=0.0), gain=0.3, note='tipping over'),
     dict(sfx='thud', t=T['thud'], gain=1.0, note='THUD (hero hit 2)'),
-    dict(sfx='dust_puff', t=T['thud'] + 0.02, gain=0.55),
+    dict(sfx='dust_puff', t=T['thud'] + 0.02, gain=0.42, note='two small side puffs'),
     dict(sfx='click', t=T['poke'], gain=0.34, pan=0.2, note='the cursor pokes it: nothing'),
     # the turn
     dict(sfx='record_scratch', t=T['scratch'], gain=0.8, note='record scratch: the silly groove stops'),
@@ -134,7 +138,7 @@ SFX = [
       for i, (c, f) in enumerate(zip(T['cards'], (2200, 2500, 2800)))],
     dict(sfx='whip', t=T['proud'] + 0.04, align='hit', gain=0.16, note='brow up (proud)'),
     dict(sfx='whip', t=T['cursor2'][1] - 0.08, align='hit', gain=0.18, args=dict(pan_from=0.5, pan_to=0.1), note='cursor returns'),
-    dict(sfx='ting', t=T['wink'], gain=0.75, note='THE WINK'),
+    dict(sfx='ting', t=T['ting'], gain=0.75, note='THE WINK (lid lands); 3 ms fade-in applied in audio.py'),
     # end card
     dict(sfx='sonic_logo_pov', t=T['end'], note='TASH sonic logo (cut to endcard-cues.json)'),
 ]
