@@ -2,6 +2,7 @@
   "_note": "POV EP1 PRODUCT: single source of truth for picture (src/main.js) and sound (audio.py). Seconds. Before: 120 bpm grid (0.5 s); after: 150 bpm from the drop (0.4 s). sfx[].at names a beat; t = beats[at] + dt.",
   "fps": 30,
   "duration": 14.0,
+  "audio_ceiling": -2.8,
   "beats": {
     "hook": 0.0,
     "eyesOpen": 0.13,
@@ -61,7 +62,7 @@
     { "sfx": "boing", "at": "proud", "dt": 0.0, "gain": 0.55, "args": { "pitch": 1.25, "d": 0.6 }, "what": "straightens up proudly" },
     { "sfx": "click", "at": "flashArm", "dt": 0.0, "gain": 0.75, "what": "flash icon turns on" },
     { "sfx": "flash_charge", "at": "flash", "dt": 0.0, "gain": 0.55, "align": "hit", "args": { "d": 0.48 }, "what": "flash charging whine" },
-    { "sfx": "flash_pop", "at": "flash", "dt": 0.0, "gain": 1.0, "what": "FLASH (white frames)" },
+    { "sfx": "flash_pop", "at": "flash", "dt": 0.0, "gain": 1.0, "soften": 9000, "what": "FLASH (white frames)" },
     { "sfx": "shutter", "at": "flash", "dt": 0.03, "gain": 0.7, "what": "shutter" },
     { "sfx": "thud", "at": "pain", "dt": 0.0, "gain": 0.4, "what": "recoil squash" },
     { "sfx": "boing", "at": "red", "dt": 0.0, "gain": 0.6, "args": { "pitch": 1.5, "d": 0.5 }, "what": "red-eye pops open" },
