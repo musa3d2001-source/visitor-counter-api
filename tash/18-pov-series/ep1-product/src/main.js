@@ -513,7 +513,10 @@ function seek(t) {
   css(photo, { left: rx.toFixed(2) + 'px', top: ry.toFixed(2) + 'px', width: rw.toFixed(2) + 'px', height: rh.toFixed(2) + 'px', borderRadius: (16 * pk).toFixed(1) + 'px' });
   css(cam, { transform: pk > 0 ? `translate(0px, ${(-CROP_TOP * PH.w / W * pk).toFixed(2)}px) scale(${s.toFixed(5)})` : 'none' });
   const land = before && t >= B.postLand ? 1 + 0.035 * Math.exp(-(t - B.postLand) / 0.08) * Math.cos((t - B.postLand) * 34) : 1;
-  post.style.transform = land !== 1 ? `scale(${land.toFixed(4)})` : 'none';
+  // slow push-in on the card while it sinks in, stopped dead by the record scratch (makes the freeze readable)
+  const push = before && t >= B.postLand ? 1 + 0.045 * E.linear(clamp((Math.min(t, B.scratch) - B.postLand) / (B.scratch - B.postLand))) : 1;
+  const sc_ = land * push;
+  post.style.transform = sc_ !== 1 ? `scale(${sc_.toFixed(4)})` : 'none';
   ui.style.display = before && t < B.toPost + 0.12 ? 'block' : 'none';
   ui.style.opacity = (1 - clamp((t - B.toPost) / 0.1)).toFixed(3);
   // (the camera UI is drawn after the GL pass below: the AF box projects through this frame's camera)
@@ -552,7 +555,7 @@ function seek(t) {
       eyesOn = true;
       const { m } = eyesMatrix();
       eyesWrap.setAttribute('transform', m);
-      const popK = E.outBack(clamp((t - B.eyesPop) / 0.22), 2.4);
+      const popK = E.outBack(clamp((t - B.eyesPop + 1 / FPS) / 0.22), 2.4);   // already visible on the pop's own frame (no 2-dot frame)
       eyes.set({ expr: exprAt(t, KEYS_A), look: lookAt(t, LOOK_A), scale: Math.max(0.001, popK), blink: 0 });
     }
   }
