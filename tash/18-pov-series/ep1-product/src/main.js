@@ -514,9 +514,10 @@ function seek(t) {
   css(cam, { transform: pk > 0 ? `translate(0px, ${(-CROP_TOP * PH.w / W * pk).toFixed(2)}px) scale(${s.toFixed(5)})` : 'none' });
   const land = before && t >= B.postLand ? 1 + 0.035 * Math.exp(-(t - B.postLand) / 0.08) * Math.cos((t - B.postLand) * 34) : 1;
   // slow push-in on the card while it sinks in, stopped dead by the record scratch (makes the freeze readable)
-  const push = before && t >= B.postLand ? 1 + 0.045 * E.linear(clamp((Math.min(t, B.scratch) - B.postLand) / (B.scratch - B.postLand))) : 1;
-  const sc_ = land * push;
-  post.style.transform = sc_ !== 1 ? `scale(${sc_.toFixed(4)})` : 'none';
+  // (pinned at y 1340, so the «٣ لايكات» line stays above y 1500 and the card top stays under the caption)
+  const push = before && t >= B.postLand ? 1 + 0.025 * E.linear(clamp((Math.min(t, B.scratch) - B.postLand) / (B.scratch - B.postLand))) : 1;
+  const sc_ = land * push, dy_ = (1340 - 1010) * (1 - sc_);   // landing wobble pinned there too
+  post.style.transform = sc_ !== 1 ? `translate(0px, ${dy_.toFixed(2)}px) scale(${sc_.toFixed(4)})` : 'none';
   ui.style.display = before && t < B.toPost + 0.12 ? 'block' : 'none';
   ui.style.opacity = (1 - clamp((t - B.toPost) / 0.1)).toFixed(3);
   // (the camera UI is drawn after the GL pass below: the AF box projects through this frame's camera)

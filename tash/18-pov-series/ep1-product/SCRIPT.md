@@ -1,7 +1,7 @@
-# «POV: إنت منتج…» | TASH POV series, episode 1: PRODUCTS
-`POV SERIES · EP1 / PRODUCT` · **ليل علامة خيالية للعرض** (LAYL is TASH's own fictional demo brand)
+# «POV: إنت منتج…» / TASH POV series, episode 1: PRODUCTS
+`POV SERIES, EP1: PRODUCT`. **ليل علامة خيالية للعرض** (LAYL is TASH's own fictional demo brand)
 
-9:16 · 1080×1920 · 30 fps · 14.00 s (420 frames) · H.264 + AAC 48 k · picture and sound are our own code
+9:16, 1080×1920, 30 fps, 14.00 s (420 frames), H.264 + AAC 48 kHz. Picture and sound are our own code
 (Three.js + SVG + `tashaudio.py` / `common/sfx.py`). No AI footage, no AI voice, no samples, no paid tools.
 
 Files:
@@ -11,7 +11,7 @@ Files:
 
 ---
 
-## ١. الفكرة | The idea
+## ١. الفكرة / The idea
 
 **بالعربي:** المنتج هو البطل، وعنده عيون. قنينة «ليل» على سرير مكركب: شرشف ورد، جوراب، شاحن. وصاحبها قرّر
 يصوّرها «بروحه» بكاميرا الجوال. كل غلطة تصوير نعرفها كلنا تصير ضربة على البطل نفسه:
@@ -39,7 +39,7 @@ slow-motion mist, a cool look and a wink. The end card says "Your product deserv
   captions carry it).
 - The before and after contrast is the proof of our work, so we never have to claim it.
 
-## ٢. جدول الإيقاع | Beat table (final times, seconds)
+## ٢. جدول الإيقاع / Beat table (final times, seconds)
 
 | الوقت / time | اللقطة / shot | ما يصير / what happens |
 |---|---|---|
@@ -61,11 +61,11 @@ slow-motion mist, a cool look and a wink. The end card says "Your product deserv
 | 4.75 | B1 | Deadpan, one brow down, slow blink. |
 | 5.00 | B1 | Shutter. The photo freezes. |
 | 5.25 | P1 post | The photo flies into a generic post card. |
-| 5.50 | P1 | The card lands (thud): grey avatar, outline heart, «٣ لايكات». |
+| 5.50 | P1 | The card lands (thud): grey avatar, outline heart, «٣ لايكات». A slow push-in on the card starts. |
 | 5.55 | P1 | Caption «٣ لايكات… / وحدة منهم أمّه». |
 | 5.70–5.85 | P1 | Sad eyes, womp-womp (5.75), a tear rolls (5.85). |
-| 7.00 | P1 | **Record scratch.** The picture freezes (7.00–7.14). |
-| 7.05 | P1 | Caption «ونفس المنتج… عند طشّ:». |
+| 7.00 | P1 | **Record scratch.** The push-in stops dead and the picture freezes (7.00–7.14). |
+| 7.00–7.05 | P1 | Caption 2 cuts out and «ونفس المنتج… عند طشّ:» pops in (caption pop at 7.05). |
 | 7.14 | P1 | A hopeful glance up at the caption. |
 | 7.32 | W wipe | The TASH typing-dots wipe: bubble, 3 dots (ticks), swell to cover. |
 | 8.20 | A1 studio | **The drop** (Khaleeji trap): LAYL in the studio, orbit, gold dust. No eyes: the product is just beautiful. |
@@ -76,7 +76,7 @@ slow-motion mist, a cool look and a wink. The end card says "Your product deserv
 | 11.80 | E end | End card with the sonic logo: dots, then the طشّ wordmark, hero line, service, CTA, handles, fictional-brand note. |
 | 14.00 | — | End (420 frames). |
 
-## ٣. كل النصوص على الشاشة | Every on-screen string (rendered letter for letter)
+## ٣. كل النصوص على الشاشة / Every on-screen string (rendered letter for letter)
 
 | النص | وين / where | الوقت |
 |---|---|---|
@@ -91,7 +91,7 @@ slow-motion mist, a cool look and a wink. The end card says "Your product deserv
 | تيك توك: ‎@tash.creative | end-card handle (LTR isolate, U+200E before @) | 11.8–14.0 |
 | طشّ | end-card wordmark (kit logo) | 11.8–14.0 |
 | ليل: علامة خيالية للعرض | end-card corner note (Smoke, top-right) | 12.54–14.0 |
-| PORTRAIT · 1x / 2x / 3x / 4x | generic camera UI (Latin, no brand look-alike) | 0–5.25 |
+| PORTRAIT, 1x / 2x / 3x / 4x | generic camera UI (Latin, no brand look-alike) | 0–5.25 |
 | ليل / LAYL / EAU DE PARFUM · No.07 | the bottle's own label (LAYL asset; tiny, not key text) | throughout |
 
 Notes:
@@ -99,10 +99,15 @@ Notes:
 - There is no «|» in any title and no letter-spacing on Arabic.
 - No emoji glyphs: the heart, comment and send icons are SVG outlines, and the star is an SVG path.
 
-## ٤. الصوت | Sound
+## ٤. الصوت / Sound
 
-Two mixes, built from the same `src/cues.json` that drives the picture. Both are at −14 LUFS integrated with a true
-peak of −1.65 dBTP, 48 kHz stereo.
+Two mixes, built from the same `src/cues.json` that drives the picture. Both MP4s measure **−14.0 LUFS** integrated
+with a true peak of **−2.6 dBTP**, AAC 48 kHz stereo.
+
+The WAVs are mixed with `audio_target` −13.85 LUFS and `audio_ceiling` −2.8 dBTP (both in `cues.json`). The AAC encode
+reads about 0.15 LU lower. Without the extra headroom, it pushed the flash click about 2.5 dB over the WAV's peak
+(+0.8 dBTP at a −1.5 ceiling). For the same reason, the flash pop is low-passed at 9 kHz with a 1.5 ms attack
+(`"soften": 9000`).
 
 **Music (FULL mix only):**
 
@@ -121,7 +126,7 @@ peak of −1.65 dBTP, 48 kHz stereo.
 | 0.50 | `boing` | start | 0.55 | straightens up proudly |
 | 1.00 | `click` | start | 0.75 | flash icon turns on |
 | 1.50 | `flash_charge` | hit | 0.55 | flash charging whine |
-| 1.50 | `flash_pop` | start | 1.0 | FLASH (white frames) |
+| 1.50 | `flash_pop` | start | 1.0 | FLASH (white frames); softened for AAC |
 | 1.53 | `shutter` | start | 0.7 | shutter |
 | 1.60 | `thud` | start | 0.4 | recoil squash |
 | 2.00 | `boing` | start | 0.6 | red-eye pops open |
@@ -152,7 +157,7 @@ peak of −1.65 dBTP, 48 kHz stereo.
 | 11.00 | `ting` | start | 0.75 | sparkle on the cap |
 | 11.80 | `sonic_logo_pov` | start | 1.0 | end card: TASH sonic logo |
 
-## ٥. شنو الخيالي | What is fictional
+## ٥. شنو الخيالي / What is fictional
 
 - **«ليل» / LAYL** is TASH's own fictional perfume brand, made for the earlier concept ad
   (`05-concept-ads/01-perfume-layl`). The end card says so: «ليل: علامة خيالية للعرض».
@@ -162,25 +167,30 @@ peak of −1.65 dBTP, 48 kHz stereo.
 - There are no real clients, no reviews and no numbers that promise results. The bed, sock and thumb are 3D and canvas
   drawings made in code. No photos, AI footage or AI voices were used.
 
-## ٦. إعادة الرندر | How to re-render
+## ٦. إعادة الرندر / How to re-render
 
 Run everything from `tash/`.
 
 ```bash
-# picture (silent), about 11 min on 2 workers
+# picture (silent), about 8 min on 2 workers (420 frames in 455 s)
 node _system/tools/render.mjs --page 18-pov-series/ep1-product/src/index.html \
      --out 18-pov-series/ep1-product/_work/silent.mp4 --workers 2
-# sound: writes _work/full.wav and _work/sfx.wav (−14 LUFS, TP ≤ −1.5) + _work/cues-resolved.json
+# sound: writes _work/full.wav and _work/sfx.wav (−13.85 LUFS, TP ≤ −2.8, so the AAC lands at −14.0 / ≤ −1.5) + _work/cues-resolved.json
 python3 18-pov-series/ep1-product/audio.py
 # mux (picture copied bit for bit, AAC 48 kHz)
 cd 18-pov-series/ep1-product
-ffmpeg -y -i _work/silent.mp4 -i _work/full.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 256k -ar 48000 -movflags +faststart TASH-pov-product-9x16.mp4
-ffmpeg -y -i _work/silent.mp4 -i _work/sfx.wav  -map 0:v -map 1:a -c:v copy -c:a aac -b:a 256k -ar 48000 -movflags +faststart TASH-pov-product-9x16-sfx.mp4
+ffmpeg -y -i _work/silent.mp4 -i _work/full.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 320k -ar 48000 -movflags +faststart TASH-pov-product-9x16.mp4
+ffmpeg -y -i _work/silent.mp4 -i _work/sfx.wav  -map 0:v -map 1:a -c:v copy -c:a aac -b:a 320k -ar 48000 -movflags +faststart TASH-pov-product-9x16-sfx.mp4
 # checks
 bash ../../_system/tools/audio-check.sh TASH-pov-product-9x16.mp4
 bash ../../_system/tools/audio-check.sh TASH-pov-product-9x16-sfx.mp4
 # stills of any moment
 cd ../.. && node _system/tools/render.mjs --page 18-pov-series/ep1-product/src/index.html --stills 1.6,2.2,3.1,4.6 --stills-dir 18-pov-series/ep1-product/_work/st
+# poster (the red-eye moment at 2.3 s, larger hook box, wordmark chip, bottom camera controls hidden)
+node _system/tools/render.mjs --page "18-pov-series/ep1-product/src/index.html?poster&pt=2.3" --stills 0 --stills-dir 18-pov-series/ep1-product/_work/poster
+cp 18-pov-series/ep1-product/_work/poster/still_000.00.png 18-pov-series/ep1-product/poster.png
+# contact sheet (4 frames per second)
+bash _system/tools/contact.sh 18-pov-series/ep1-product/TASH-pov-product-9x16.mp4 18-pov-series/ep1-product/contact-sheet.png 4
 ```
 
 Debug: `?noeyes` hides the eyes. `window.POV_EP1` exposes the cues, the wipe and end-card cues, the end-card layout
