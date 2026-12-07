@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ar"><head><meta charset="utf-8"><title>POV eyes — expression sheet</title>
+<link rel="stylesheet" href="/_system/tokens.css">
+<style>
+  html, body { margin: 0; background: #0B0B0B; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #1A1A18; }
+  .card { position: absolute; width: 336px; height: 352px; border-radius: 28px; background: #F5F5E9; overflow: hidden; }
+  .card.ink { background: #C6FF00; }
+  .lab { position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; font: 600 24px "JetBrains Mono", monospace;
+    letter-spacing: .2em; text-transform: uppercase; color: #0B0B0B; direction: ltr; }
+  .head { position: absolute; left: 36px; top: 30px; font: 600 22px "JetBrains Mono", monospace; letter-spacing: .24em; color: #8E9088; direction: ltr; }
+</style></head>
+<body><div id="stage"><div class="head">TASH / POV SERIES — EYES · 14 EXPRESSIONS + BLINK</div></div>
+<script type="module">
+import { boot } from '/_system/motion/kit.js';
+import { makeEyes, EXPRESSION_NAMES, pose } from '../eyes.js';
+const stage = document.getElementById('stage');
+const list = [...EXPRESSION_NAMES, 'neutral+blink'];
+const items = [];
+list.forEach((name, i) => {
+  const col = i % 3, row = Math.floor(i / 3);
+  const x = 18 + col * 352, y = 84 + row * 366;
+  const card = document.createElement('div'); card.className = 'card'; card.style.left = x + 'px'; card.style.top = y + 'px';
+  stage.appendChild(card);
+  const eyes = makeEyes({ size: 150 });
+  card.appendChild(eyes.el); eyes.place(168, 186);
+  const lab = document.createElement('div'); lab.className = 'lab'; lab.textContent = name; card.appendChild(lab);
+  items.push({ name, eyes });
+});
+function seek(t) {
+  const q = new URLSearchParams(location.search);
+  for (const it of items) {
+    const st = { expr: pose(it.name.split('+')[0]) };
+    if (it.name.endsWith('+blink')) st.blink = 1;
+    if (it.name === 'sad') st.tear = 0.62;
+    if (it.name === 'dizzy') st.spin = 40;
+    if (it.name === 'cool') st.look = { x: -0.5, y: 0 };
+    if (it.name === 'meh') st.look = { x: 0.7, y: 0 };
+    if (q.has('blink')) st.blink = parseFloat(q.get('blink'));
+    it.eyes.set(st);
+  }
+}
+boot({ duration: 1, seek });
+</script></body></html>

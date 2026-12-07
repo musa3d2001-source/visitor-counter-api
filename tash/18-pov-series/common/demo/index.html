@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ar"><head><meta charset="utf-8"><title>POV kit — demo</title>
+<link rel="stylesheet" href="/_system/tokens.css">
+<style>
+  html, body { margin: 0; background: #0B0B0B; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #0B0B0B; }
+  .scene { position: absolute; inset: 0; overflow: hidden; }
+  .card { position: absolute; left: 130px; top: 560px; width: 820px; height: 860px; border-radius: 56px; background: #F5F5E9; }
+  .tag { position: absolute; left: 0; right: 0; bottom: 48px; text-align: center; font: 600 24px "JetBrains Mono", monospace;
+    letter-spacing: .24em; text-transform: uppercase; color: #8E9088; direction: ltr; }
+  #B { background: #0B0B0B; }
+  #B .card { background: #1A1A18; }
+  #B .tag { color: #8E9088; }
+</style></head>
+<body><div id="stage">
+  <div class="scene" id="A"><div class="card"><div class="tag" id="tagA"></div></div></div>
+  <div class="scene" id="B"><div class="card"><div class="tag">AFTER — DEMO</div></div></div>
+</div>
+<script type="module">
+import { boot, clamp } from '/_system/motion/kit.js';
+import { makeEyes, exprAt, makeBlinker, lookAt, EXPRESSION_NAMES, makeCaption, povFonts, makeDotsWipe, makeEndcard } from '../index.js';
+
+await povFonts();
+const stage = document.getElementById('stage'), A = document.getElementById('A'), B = document.getElementById('B'), tagA = document.getElementById('tagA');
+const STEP = 0.24, T_WIPE = 3.3, T_END = 4.8, DUR = T_END + 2.2;
+export const TIMES = { STEP, T_WIPE, T_END, DUR };
+
+// scene A: every expression on a plain card
+const eyesA = makeEyes({ size: 300 });
+A.appendChild(eyesA.el); eyesA.place(540, 960);
+const keysA = EXPRESSION_NAMES.map((e, i) => ({ t: i * STEP, expr: e, dur: 0.1 }));
+const lookA = [{ t: 0, x: 0, y: 0 }, { t: 0.5, x: -0.5, y: 0 }, { t: 0.98, x: 0, y: 0 }, { t: 2.95, x: 0.75, y: 0.1 }, { t: 3.2, x: 0, y: 0 }];
+const blinkA = makeBlinker(4, { start: 0.3, min: 1.4, max: 2.2 });
+
+// scene B: the after (cool → wink + ting)
+const eyesB = makeEyes({ size: 300, onDark: true });
+B.appendChild(eyesB.el); eyesB.place(540, 960);
+const keysB = [{ t: 0, expr: 'cool' }, { t: 4.5, expr: 'wink', dur: 0.08 }];
+
+// captions: hook (instant from frame 0) + one pop-in
+const hook = makeCaption('POV: انت ملف العرض الساعة ٣ الفجر', { y: 280 });
+const cap2 = makeCaption('ركّز على الحواجب', { y: 280 });
+stage.append(hook.el, cap2.el);
+
+// the wipe and the end card (wipe on top of everything)
+const end = makeEndcard({ hero: 'خلّ شغلك يسولف عنك', heroLimeWord: 'يسولف', sub: 'للطلاب', service: 'برزنتيشن، تقارير، بوسترات، فيديو', small: 'POV — KIT DEMO' });
+stage.appendChild(end.el);
+const wipe = makeDotsWipe({ cy: 960 });
+stage.appendChild(wipe.el);
+
+window.POV_DEMO = { cues: { wipe: wipe.cues(T_WIPE), end: end.cues(T_END), keysA, keysB }, layout: end.layout, captions: [hook.lines, cap2.lines] };
+
+function seek(t) {
+  const w = wipe.at(t, T_WIPE);
+  const inEnd = end.at(t, T_END);
+  A.style.display = !w.showB && !inEnd ? '' : 'none';
+  B.style.display = w.showB && !inEnd ? '' : 'none';
+  const pa = exprAt(t, keysA);
+  const cur = keysA.filter(k => k.t <= t).pop();
+  tagA.textContent = 'EXPR: ' + cur.expr;
+  eyesA.set({ expr: pa, blink: blinkA(t), look: lookAt(t, lookA), spin: t * 540, tear: cur.expr === 'sad' ? clamp((t - cur.t) / 0.3) * 0.75 : 0 });
+  eyesB.set({ expr: exprAt(t, keysB), look: lookAt(t, [{ t: 0, x: 0.45, y: -0.05 }, { t: 4.4, x: 0, y: 0 }]) });
+  hook.at(t, 0, 1.68, { instant: true, out: 'cut' });
+  cap2.at(t, 1.68, T_WIPE + 0.4);
+}
+boot({ duration: DUR, seek });
+</script></body></html>

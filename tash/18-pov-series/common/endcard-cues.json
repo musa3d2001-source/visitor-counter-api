@@ -1,0 +1,20 @@
+{
+  "_note": "POV series end card timing, seconds from the end card's first frame. Single source of truth for endcard.js (picture) and sfx.py sonic_logo_pov() (sound). typing_amp is in logo-dot radii.",
+  "duration": 2.2,
+  "dots_in": 0.0,
+  "typing_start": 0.02,
+  "typing_period": 0.36,
+  "typing_phase": 0.08,
+  "typing_amp": 1.9,
+  "ticks": [0.11, 0.19, 0.27],
+  "whoosh": 0.2,
+  "snap": 0.34,
+  "shadda": 0.42,
+  "shadda_land": 0.5,
+  "hero": 0.4,
+  "sub": 0.5,
+  "service": 0.56,
+  "cta": 0.62,
+  "handles": [0.68, 0.74],
+  "small": 0.74
+}
