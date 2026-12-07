@@ -39,10 +39,13 @@ html, body { margin: 0; background: #0B0B0B; }
 #before, #after { position: absolute; inset: 0; }
 .ar { direction: rtl; letter-spacing: 0; white-space: nowrap; }
 
-/* GAG 1: WordArt (two stacked layers with identical shaping: extrusion/outline behind, rainbow fill in front) */
+/* GAG 1: WordArt (two stacked layers with identical shaping: extrusion/outline behind, loud fill in front)
+   OWNER DIRECTIVE (7 Dec 2026, binding): NO rainbow gradient anywhere in this film (it can be read as a pride symbol in Kuwait).
+   Keep the cheesy old-WordArt look with loud, clashing NON-rainbow colours: yellow-to-orange fill, electric-blue outline/extrusion.
+   Do not restore the rainbow, whatever the original spec says. */
 .wa { position: absolute; font-family: "Alexandria", sans-serif; font-weight: 900; font-size: 104px; line-height: 1.25; white-space: nowrap; direction: rtl; letter-spacing: 0; }
-.wa-back { color: #2B1650; }
-.wa-front { background: linear-gradient(100deg, #FF2B2B 8%, #FF9A1F 26%, #FFE61F 42%, #2BD13B 58%, #1E8BFF 74%, #A133FF 92%);
+.wa-back { color: #0B1A8C; }
+.wa-front { background: linear-gradient(180deg, #FFF200 0%, #FFD000 38%, #FF7A00 70%, #FF3D00 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 /* GAG 2: ugly bullets (colour and effects only; the letters are never broken, never letter-spaced) */

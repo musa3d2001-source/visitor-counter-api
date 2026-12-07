@@ -1,6 +1,6 @@
 """POV EP1 PRODUCT: the two mixes, built from src/cues.json (the same file the page reads).
 Run from anywhere:  python3 18-pov-series/ep1-product/audio.py
-Writes _work/full.wav (music + SFX) and _work/sfx.wav (SFX only, no music), both 48 kHz stereo at -14 LUFS, TP <= audio_ceiling (-2.8 dBTP, so the AAC in the MP4 stays <= -1.5),
+Writes _work/full.wav (music + SFX) and _work/sfx.wav (SFX only, no music), both 48 kHz stereo at audio_target (-13.85 LUFS, so the MP4 measures -14.0), TP <= audio_ceiling (-2.8 dBTP, so the AAC in the MP4 stays <= -1.5),
 plus _work/cues-resolved.json (every cue with its absolute time) for the onset check."""
 import os, sys, json
 import numpy as np
@@ -56,6 +56,6 @@ ducks = [(T(d['at'], d.get('dt', 0.0)), d['db'], d['hold']) for d in C['ducks']]
 os.makedirs(WORK, exist_ok=True)
 # ceiling below the delivery spec (-1.5 dBTP): the AAC encode adds up to ~1.3 dB of true-peak overshoot on these transients
 res = render_pov_mix(C['duration'], cues, music, out_full=os.path.join(WORK, 'full.wav'), out_sfx=os.path.join(WORK, 'sfx.wav'), ducks=ducks,
-                     ceiling=C.get('audio_ceiling', -1.5))
+                     ceiling=C.get('audio_ceiling', -1.5), target=C.get('audio_target', -14.0))   # target -13.85: the AAC encode reads ~0.15-0.25 LU lower
 json.dump(dict(full=res['full'], sfx=res['sfx'], cues=resolved), open(os.path.join(WORK, 'cues-resolved.json'), 'w'), ensure_ascii=False, indent=1)
 print('cues:', len(cues), ' full:', res['full'], ' sfx:', res['sfx'])

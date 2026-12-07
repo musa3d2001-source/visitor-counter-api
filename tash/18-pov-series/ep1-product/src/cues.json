@@ -3,6 +3,7 @@
   "fps": 30,
   "duration": 14.0,
   "audio_ceiling": -2.8,
+  "audio_target": -13.85,
   "beats": {
     "hook": 0.0,
     "eyesOpen": 0.13,

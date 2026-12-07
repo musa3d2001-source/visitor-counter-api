@@ -94,7 +94,7 @@ const thumbs = (function () {
     <rect x="906" y="26" width="60" height="10" rx="2" fill="${C.ink}"/><rect x="920" y="41" width="46" height="10" rx="2" fill="${C.ink}"/>
     <rect x="841" y="74" width="40" height="15" rx="4" fill="none" stroke="${C.ink}" stroke-width="2"/><rect x="886" y="74" width="40" height="15" rx="4" fill="none" stroke="${C.ink}" stroke-width="2"/>
     <rect x="931" y="74" width="40" height="15" rx="4" fill="none" stroke="${C.ink}" stroke-width="2"/></g>
-    <defs><linearGradient id="thR"><stop offset="0" stop-color="#FF2B2B"/><stop offset=".33" stop-color="#FFE61F"/><stop offset=".66" stop-color="#2BD13B"/><stop offset="1" stop-color="#A133FF"/></linearGradient></defs>`;
+    <defs><linearGradient id="thR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF200"/><stop offset=".5" stop-color="#FF9A00"/><stop offset="1" stop-color="#FF3D00"/></linearGradient></defs>`;
   s.innerHTML = m;
   return { B: s.querySelector('#thB'), A: s.querySelector('#thA'), parts: [...s.querySelectorAll('#thB rect')] };
 })();
@@ -112,8 +112,8 @@ const waBack = el('div', waBox, { class: 'wa wa-back', lang: 'ar', dir: 'rtl' },
 const waFront = el('div', waBox, { class: 'wa wa-front', lang: 'ar', dir: 'rtl' }, K.wordart);
 { // extrusion + outline as stacked text-shadows on the BACK layer (no text-stroke: it would show glyph overlaps)
   const sh = [];
-  for (let a = 0; a < 16; a++) sh.push(`${f2(3.4 * Math.cos(a * Math.PI / 8))}px ${f2(3.4 * Math.sin(a * Math.PI / 8))}px 0 #2B1650`);
-  for (let k = 1; k <= 13; k++) sh.push(`${f2(k * 0.95)}px ${f2(k * 1.05)}px 0 ${k < 13 ? '#3A2170' : '#1B0E33'}`);
+  for (let a = 0; a < 16; a++) sh.push(`${f2(3.4 * Math.cos(a * Math.PI / 8))}px ${f2(3.4 * Math.sin(a * Math.PI / 8))}px 0 #0B1A8C`);
+  for (let k = 1; k <= 13; k++) sh.push(`${f2(k * 0.95)}px ${f2(k * 1.05)}px 0 ${k < 13 ? '#1530C8' : '#081257'}`);
   sh.push('18px 24px 10px rgba(0,0,0,.28)');
   waBack.style.textShadow = sh.join(',');
 }
