@@ -110,13 +110,16 @@ export function exprAt(t, keys, { dur = 0.12, back = 1.6 } = {}) {
   return p;
 }
 
+/** Impulse gain: peak squash ≈ pop × 0.75 (shock: −0.26 → ≈ 20 % stretch at ~60 ms, rebound by ~0.2 s). */
+export const SQUASH_GAIN = 1.3;
+
 /** Sum of the squash/stretch impulses of all keys up to t (+ = squash: wider & shorter, − = stretch). */
 export function squashAt(t, keys) {
   let s = 0;
   keys.forEach((k, i) => {
     if (i === 0 && !(k.pop && k.t > 0)) return;
     const amp = k.pop ?? (EXPRESSIONS[k.expr]?.pop ?? 0.08), dt = t - k.t;
-    if (dt >= 0 && dt < 0.8) s += amp * 1.75 * Math.sin(2 * Math.PI * dt / 0.34) * Math.exp(-dt / 0.13);
+    if (dt >= 0 && dt < 0.8) s += amp * SQUASH_GAIN * Math.sin(2 * Math.PI * dt / 0.34) * Math.exp(-dt / 0.13);
   });
   return s;
 }
@@ -243,7 +246,7 @@ export function makeEyes(opts = {}) {
       const loY = cy + B * (1.08 - 2 * P.lower) + P.lowerTilt * B * sIn - P.lowerCurve * B * w;
       const c0 = cy + B * 0.3 * w, cW = cy - B * 0.3 * w; // closed lines meet the eye corners: relaxed «‿», happy «︵»
       const c = Math.min(Math.max(lerp(c0, cW, wW), upY), loY);
-      const up = lerp(upY, c, kc), lo = lerp(loY, c, kc);
+      const up = lerp(upY, c, kc), lo = lerp(loY, c, Math.pow(kc, 2.2));   // the upper lid does the travelling
       let tp = Math.max(eT, up), bt = Math.min(eB, lo);
       if (tp > bt) { const m = clamp((up + lo) / 2, eT, eB); tp = bt = m; }
       tops[j] = [x, tp]; bots[j] = [x, bt]; lashOn[j] = up > eT + 0.6 && (tp < bt - 0.3 || kc > 0.5);
@@ -286,7 +289,7 @@ export function makeEyes(opts = {}) {
     const prBase = A0 * 0.47 * sc * Math.sqrt(Math.max(0.2, sx * sy)) * Math.max(0, P.pupil) * pm;
     const vis = (1 - clamp(P.spiral)) * (1 - clamp(P.x));
     const pr = prBase * vis;
-    const px = cx + lx * Math.max(0, A - pr * 0.82), py = cy + ly * Math.max(0, B - pr * 0.82);
+    const px = cx + lx * Math.max(0, A - pr * 1.02 - OUT * 0.3), py = cy + ly * Math.max(0, B - pr * 1.02 - OUT * 0.3);   // pupil kisses the rim at full look
     const rx = pr * (1 - 0.1 * Math.abs(lx)), ry = pr;
     for (const e of [V.pupil, V.redE]) { setA(e, 'cx', f1(px)); setA(e, 'cy', f1(py)); setA(e, 'rx', f1(Math.max(0, rx))); setA(e, 'ry', f1(Math.max(0, ry))); }
     const red = clamp(s.red ?? P.red);
@@ -309,7 +312,7 @@ export function makeEyes(opts = {}) {
     // brow: tapered thick stroke (inner end thicker), quadratic centre line, round ends
     const bo = s.brow?.[side];
     const boY = typeof bo === 'number' ? bo : (bo?.y ?? 0), boA = typeof bo === 'object' && bo ? (bo.a ?? 0) : 0;
-    const th = P.browAngle + boA, h = A0 * 0.8 * P.browLen * sc;
+    const th = P.browAngle + boA, h = A0 * 0.8 * P.browLen * sc * Math.min(1, sx);   // brows narrow with a stretch so they never meet
     const bcx = cx + inner * P.browX * A0, bcy = cy - B - B0 * 0.44 * sc + (P.browY + boY) * B0;
     const vx = inner * h * Math.cos(th), vy = h * Math.sin(th);
     const pin = [bcx + vx, bcy + vy], pout = [bcx - vx, bcy - vy];

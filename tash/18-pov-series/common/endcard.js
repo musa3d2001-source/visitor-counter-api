@@ -21,6 +21,7 @@ const C = { ink: '#0B0B0B', paper: '#F5F5E9', lime: '#C6FF00', smoke: '#8E9088',
 const NS = 'http://www.w3.org/2000/svg';
 const SAFE = { top: 236, bottom: 1500, railX: 930, railY: 900 };
 let UID = 0;
+const DOT_BIG = 2.1;   // typing row scale before the snap
 
 function div(parent, styles = {}, text = null) {
   const d = document.createElement('div'); css(d, { position: 'absolute', ...styles });
@@ -149,14 +150,21 @@ export function makeEndcard(p = {}) {
   function render(τ) {
     // slow push on the whole card, constant (the hold is never dead)
     card.style.transform = `scale(${(1 + 0.022 * clamp(τ / o.duration)).toFixed(5)})`;
-    // dots: pop in place, type once (right → left), pulse on the snap
+    // dots: pop in as a BIG typing row (DOT_BIG × the logo row, centred on the middle dot), type once (right → left),
+    // then contract into the ش on the snap as the body wipes in; a small pulse on landing
+    // (the typing row is centred on the frame at the wordmark's height, then flies into the ش on a small arc)
+    const conv = E.inOutCubic(clamp((τ - (EC.snap - 0.12)) / 0.14)), big = lerp(DOT_BIG, 1, conv);
+    const M = dotPos[1], rowC = { x: 540, y: layout.wordmark.y + layout.wordmark.h * 0.42 };
     dotEls.forEach((c, i) => {
       const D = dotPos[i];
       const ap = E.outBack(clamp((τ - EC.dots_in - i * 0.025) / 0.1), 2);
       const lt = τ - EC.typing_start - i * EC.typing_phase, half = EC.typing_period / 2;
-      const bob = lt > 0 && lt < half ? -Math.sin(Math.PI * lt / half) * EC.typing_amp * D.r : 0;
+      const bob = lt > 0 && lt < half ? -Math.sin(Math.PI * lt / half) * EC.typing_amp * D.r * DOT_BIG : 0;
       const ds = τ - EC.snap, pulse = ds > 0 ? 1 + 0.18 * Math.exp(-ds / 0.07) * Math.cos(ds * 26) : 1;
-      c.setAttribute('cx', D.x.toFixed(2)); c.setAttribute('cy', (D.y + bob).toFixed(2)); c.setAttribute('r', Math.max(0, D.r * ap * pulse).toFixed(2));
+      const tx = rowC.x + (D.x - M.x) * DOT_BIG, ty = rowC.y;
+      const arc = -Math.sin(Math.PI * conv) * 46 * (1 + 0.25 * i);
+      const x = lerp(tx, D.x, conv), y = lerp(ty + bob, D.y, conv) + arc;
+      c.setAttribute('cx', x.toFixed(2)); c.setAttribute('cy', y.toFixed(2)); c.setAttribute('r', Math.max(0, D.r * big * ap * pulse).toFixed(2));
     });
     // body: right → left wipe + slam on the snap
     const wk = E.outExpo(clamp((τ - (EC.snap - 0.04)) / 0.2));
