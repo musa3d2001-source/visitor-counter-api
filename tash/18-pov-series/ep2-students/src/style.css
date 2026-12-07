@@ -18,7 +18,7 @@ html, body { margin: 0; background: #0B0B0B; }
 /* a generic, minimal slide editor (no real product's UI) */
 #app { position: absolute; left: 36px; top: 500px; width: 1008px; height: 890px; border-radius: 24px; background: #1A1A18; overflow: hidden; }
 #topbar { position: absolute; left: 0; top: 0; width: 1008px; height: 66px; border-bottom: 2px solid #2C2C29; box-sizing: border-box; }
-#clock { position: absolute; left: 22px; top: 9px; height: 46px; padding: 0 20px 0 14px; border-radius: 999px; background: #262624;
+#clock { position: absolute; left: 40px; top: 9px; height: 46px; padding: 0 20px 0 14px; border-radius: 999px; background: #262624;
   display: flex; align-items: center; gap: 10px; direction: ltr; }
 #clockText { font: 600 34px/1 "IBM Plex Sans Arabic", sans-serif; color: #F5F5E9; direction: rtl; unicode-bidi: isolate; letter-spacing: 0; padding-bottom: 4px; }
 #docbar { position: absolute; left: 404px; top: 26px; width: 200px; height: 14px; border-radius: 7px; background: #2C2C29; }
@@ -27,7 +27,7 @@ html, body { margin: 0; background: #0B0B0B; }
 #canvasArea { position: absolute; left: 0; top: 132px; width: 1008px; height: 590px; background: #121211; }
 #thumbs { position: absolute; left: 0; top: 722px; }
 #status { position: absolute; left: 0; top: 830px; width: 1008px; height: 60px; border-top: 2px solid #2C2C29; box-sizing: border-box; }
-#counter { position: absolute; left: 36px; top: 6px; font: 600 34px/44px "IBM Plex Sans Arabic", sans-serif; color: #F5F5E9; direction: rtl; unicode-bidi: isolate; letter-spacing: 0; }
+#counter { position: absolute; left: 92px; top: 6px; font: 600 34px/44px "IBM Plex Sans Arabic", sans-serif; color: #F5F5E9; direction: rtl; unicode-bidi: isolate; letter-spacing: 0; }
 #zoom { position: absolute; right: 120px; top: 14px; }
 
 /* the slide (940 × 529, 16:9) — the character */

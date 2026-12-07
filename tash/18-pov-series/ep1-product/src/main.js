@@ -6,13 +6,17 @@ import * as THREE from 'three';
 import { boot, clamp, lerp, E, spring, grain, css } from '/_system/motion/kit.js';
 import { makeEyes, exprAt, lookAt, pose, blinkShape, makeCaption, povFonts, makeDotsWipe, makeEndcard, WIPE, EC } from '/18-pov-series/common/index.js';
 import { makeStudio, makeBottle, makeFloor, makeBackdrop, makeParticles, makePost, DIM } from './layl-scene.js';
-import { makeBed } from './bed.js';
+import { makeBed, sheetH } from './bed.js';
 import { makeOutput } from './post.js';
+import { wordmarkSVG } from '/_system/brand/logo.mjs';
 
 const CUES = await (await fetch(new URL('./cues.json', import.meta.url))).json();
 const B = CUES.beats;
 const W = 1080, H = 1920, FPS = CUES.fps, DURATION = CUES.duration;
 const q = new URLSearchParams(location.search);
+// poster mode (?poster&pt=2.3): the cover. Every t shows the moment pt, with a larger hook box (same copy), the bottom camera
+// controls hidden and a small طشّ wordmark in their place. Key content stays inside the 3:4 grid crop (y 240..1680).
+const POSTER = q.has('poster'), P_T = q.has('pt') ? +q.get('pt') : 2.3;
 const NS = 'http://www.w3.org/2000/svg';
 const T_WIPE = B.wipe, T_END = B.end, T_SHOWB = T_WIPE + WIPE.cut;
 
@@ -122,7 +126,7 @@ function phoneSpec(t) {
   const base = { pos: [0.06, 1.42, 4.0], target: [0.0, 0.93, 0.0] };
   // zoom aims a touch lower (the "subject" the phone thinks it sees)
   const zk = (zoom - 1) / 0.18;
-  s.cam = { pos: [base.pos[0] + hx, base.pos[1] + hy, base.pos[2]], target: [base.target[0] - 0.42 * zk, base.target[1] - 0.3 * zk, 0], fov: 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(64) / 2) / zoom) * 180 / Math.PI, roll: hr + tilt };
+  s.cam = { pos: [base.pos[0] + hx, base.pos[1] + hy, base.pos[2]], target: [base.target[0] - 0.42 * zk, base.target[1] - 0.2 * zk, 0], fov: 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(64) / 2) / zoom) * 180 / Math.PI, roll: hr + tilt };
   s.pixel = pixel;
   // flash: pre-flash (metering) glow, 3 white frames, then the harsh flash look for the rest of the "before"
   const preF = clamp((t - (B.flash - 0.3)) / 0.06) * (t < B.flash ? 1 : 0);
@@ -255,17 +259,27 @@ function renderGL(t, s, glKey, frameNo) {
   }
 }
 
+/** A point on the sock's centre line, on the sheet (the tube is lifted by sheetH + 0.06), projected to stage px. */
+function sockPt(p) { return proj(p.x, sheetH(p.x, p.z) + 0.07, p.z, bed.group); }
+/** Centre of the sock's projected bounding box (AF box + sharp mask). */
+function sockBox() {
+  const P = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1].map(u => sockPt(bed.sockPath.getPointAt(u)));
+  const xs = P.map(p => p[0]), ys = P.map(p => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  return { c: [(x0 + x1) / 2, (y0 + y1) / 2], w: x1 - x0, h: y1 - y0 };
+}
+function sockCentre() { const b = sockBox(); return [Math.max(130, b.c[0]), b.c[1]]; }   // AF box stays on the visible part
+
 /** The WRONG subject mask for the portrait-mode fail: the bottle body below the shoulder (the cap gets blurred) + the sock. */
 function portraitMask() {
   const c = proj(0, 0.5, FRONT_Z), ax = proj(0.62, 0.5, FRONT_Z), ay = proj(0, 1.28, FRONT_Z);
   const rx = Math.hypot(ax[0] - c[0], ax[1] - c[1]), ry = Math.hypot(ay[0] - c[0], ay[1] - c[1]), rot = Math.atan2(ax[1] - c[1], ax[0] - c[0]);
   const l = proj(-0.6, 1.02, FRONT_Z), r = proj(0.6, 1.02, FRONT_Z);
   const ang = Math.atan2(r[1] - l[1], r[0] - l[0]);
-  const s0 = bed.sockPath.getPointAt(0.55), s1 = bed.sockPath.getPointAt(0.05), s2 = bed.sockPath.getPointAt(0.98);
-  const sc = proj(s0.x, 0.08, s0.z, bed.group), sa = proj(s1.x, 0.08, s1.z, bed.group), sb = proj(s2.x, 0.08, s2.z, bed.group);
-  const srx = Math.hypot(sb[0] - sa[0], sb[1] - sa[1]) * 0.62, srot = Math.atan2(sb[1] - sa[1], sb[0] - sa[0]);
+  const sk = sockBox();                                       // the whole sock (tube radius included) stays sharp
+  const sc = sk.c, srx = sk.w / 2 * 1.12 + 40, sry = sk.h / 2 * 1.2 + 44, srot = 0;
   return { uMaskA: [c[0], c[1], rx, ry], uMaskARot: rot, uCapCut: [(l[0] + r[0]) / 2, (l[1] + r[1]) / 2, -ang],
-    uMaskB: [sc[0], sc[1], srx, srx * 0.62], uMaskBRot: srot };
+    uMaskB: [sc[0], sc[1], srx, sry], uMaskBRot: srot };
 }
 
 // ------------------------------------------------------------------------------------------ eyes (2D, locked to the glass)
@@ -376,6 +390,7 @@ ui.innerHTML = `
     <text x="0" y="9" text-anchor="middle" font-family="JetBrains Mono" font-weight="600" font-size="24" letter-spacing="4" fill="#0B0B0B">PORTRAIT</text></g>
   <g class="live" transform="translate(954 ${UI_Y})"><circle r="30" fill="none" stroke="#FFFFFF" stroke-width="4"/><circle r="13" fill="none" stroke="#FFFFFF" stroke-width="4"/></g>
   <g class="af" opacity="0" stroke="#FFFFFF" stroke-width="5" fill="none" stroke-linecap="round"><path class="afp"/></g>
+  <g class="bot"${POSTER ? ' display="none"' : ''}>
   <g class="pill" transform="translate(540 ${PILL_Y})">
     <circle r="40" fill="#0B0B0B" fill-opacity=".45"/>
     <text class="zt" x="0" y="10" text-anchor="middle" font-family="JetBrains Mono" font-weight="600" font-size="28" fill="#FFFFFF">1x</text></g>
@@ -383,7 +398,7 @@ ui.innerHTML = `
   <rect x="150" y="${SHUT_Y - 44}" width="88" height="88" rx="18" fill="#2C2C29" stroke="#FFFFFF" stroke-width="3"/>
   <g transform="translate(886 ${SHUT_Y})"><circle r="44" fill="#0B0B0B" fill-opacity=".45"/>
     <path d="M-18,-6 A20,20 0 0 1 16,-10 M18,6 A20,20 0 0 1 -16,10" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
-    <path d="M10,-18 L17,-10 L7,-6 M-10,18 L-17,10 L-7,6" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+    <path d="M10,-18 L17,-10 L7,-6 M-10,18 L-17,10 L-7,6" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></g>`;
 cam.appendChild(ui);
 const uiQ = s => ui.querySelector(s);
 const U = { flashIcon: uiQ('.flashIcon'), fbg: uiQ('.fbg'), bolt: uiQ('.bolt'), rays: uiQ('.rays'), chev: uiQ('.chev'), pmode: uiQ('.pmode'), af: uiQ('.af'), afp: uiQ('.afp'),
@@ -412,8 +427,8 @@ function renderUI(t) {
   // AF box: locks onto the SOCK (portrait mode picks the wrong subject)
   const afk = clamp((t - (B.portrait - 0.12)) / 0.12);
   if (afk > 0 && t < B.toPost) {
-    const s0 = bed.sockPath.getPointAt(0.5); const c = proj(s0.x, 0.1, s0.z, bed.group);
-    const hs = lerp(150, 92, E.outBack(afk, 2)), L = 30;
+    const c = sockCentre();
+    const hs = lerp(150, 96, E.outBack(afk, 2)), L = 30;
     const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => `M${(c[0] + sx * hs).toFixed(1)},${(c[1] + sy * hs - sy * L).toFixed(1)} L${(c[0] + sx * hs).toFixed(1)},${(c[1] + sy * hs).toFixed(1)} L${(c[0] + sx * hs - sx * L).toFixed(1)},${(c[1] + sy * hs).toFixed(1)}`).join(' ');
     U.afp.setAttribute('d', corners); U.af.setAttribute('opacity', (afk * (1 - 0.35 * (Math.floor((t - B.portrait) * 8) % 2 === 0 && t < B.portrait + 0.4 ? 1 : 0))).toFixed(3));
   } else U.af.setAttribute('opacity', '0');
@@ -445,7 +460,7 @@ card.appendChild(likes);
 }
 
 // ------------------------------------------------------------------------------------------ captions, end card, wipe
-const hook = makeCaption('POV: إنت منتج…\nوصاحبك قرّر يصوّرك بروحه', { y: 260 });
+const hook = makeCaption('POV: إنت منتج…\nوصاحبك قرّر يصوّرك بروحه', POSTER ? { y: 268, size: 76, maxWidth: 960 } : { y: 260 });
 const cap2 = makeCaption('٣ لايكات…\nوحدة منهم أمّه', { y: 260 });
 const cap3 = makeCaption('ونفس المنتج… عند طشّ:', { y: 260 });
 stage.append(hook.el, cap2.el, cap3.el);
@@ -455,6 +470,14 @@ const fict = document.createElement('div'); fict.className = 'fict'; fict.lang =
 stage.appendChild(fict);
 const wipe = makeDotsWipe({ cy: 1000 });
 stage.appendChild(wipe.el);
+if (POSTER) {
+  const wm = document.createElement('div');
+  css(wm, { position: 'absolute', left: '0', top: '1452px', width: '1080px', height: '228px', display: 'flex', alignItems: 'center', justifyContent: 'center' });
+  const chip = document.createElement('div');
+  css(chip, { background: '#0B0B0B', borderRadius: '36px', padding: '30px 44px 26px', lineHeight: '0' });
+  chip.innerHTML = wordmarkSVG({ width: 190 });
+  wm.appendChild(chip); stage.appendChild(wm);
+}
 const grainCv = document.createElement('canvas'); grainCv.id = 'grain'; grainCv.width = W; grainCv.height = H; stage.appendChild(grainCv);
 
 window.POV_EP1 = { cues: CUES, wipe: wipe.cues(T_WIPE), end: end.cues(T_END), layout: end.layout, captions: [hook.lines, cap2.lines, cap3.lines], caps: [hook, cap2, cap3].map(c => ({ top: c.top, bottom: c.bottom, w: c.w, size: c.size })) };
@@ -493,7 +516,7 @@ function seek(t) {
   post.style.transform = land !== 1 ? `scale(${land.toFixed(4)})` : 'none';
   ui.style.display = before && t < B.toPost + 0.12 ? 'block' : 'none';
   ui.style.opacity = (1 - clamp((t - B.toPost) / 0.1)).toFixed(3);
-  if (before && t < B.toPost) renderUI(t);
+  // (the camera UI is drawn after the GL pass below: the AF box projects through this frame's camera)
 
   // thumb
   const tin = E.outBack(clamp((t - B.thumbIn) / (B.thumbHit - B.thumbIn)), 1.3), tout = E.inCubic(clamp((t - B.thumbOut) / 0.2));
@@ -514,6 +537,8 @@ function seek(t) {
       renderGL(t, spec, glKey, frameNo);
     }
   }
+
+  if (before && t < B.toPost) renderUI(t);
 
   // eyes (projected onto the glass every frame; the camera/bottle state is the one used for the GL frame)
   let eyesOn = false;
@@ -546,4 +571,4 @@ function seek(t) {
   grain(grainCv, frameNo, { amount: 22, scale: 2 });
 }
 
-boot({ width: W, height: H, fps: FPS, duration: DURATION, seek, ready: fontsReady });
+boot({ width: W, height: H, fps: FPS, duration: DURATION, seek: POSTER ? () => seek(P_T) : seek, ready: fontsReady });

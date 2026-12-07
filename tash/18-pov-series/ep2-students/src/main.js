@@ -4,6 +4,7 @@
 import { boot, clamp, lerp, E, spring, rng, grain, css } from '/_system/motion/kit.js';
 import { makeEyes, exprAt, blinkShape, pose, blendPose, makeCaption, povFonts, makeDotsWipe } from '/18-pov-series/common/index.js';
 import { makeEndcard, EC } from './endcard-ep2.js';
+import { wordmarkSVG } from '/_system/brand/logo.mjs';
 
 const CUES = await (await fetch(new URL('./cues.json', import.meta.url))).json();
 const { T, copy: K } = CUES;
@@ -119,10 +120,10 @@ const waFront = el('div', waBox, { class: 'wa wa-front', lang: 'ar', dir: 'rtl' 
 const waW = waFront.offsetWidth, waH = waFront.offsetHeight;
 for (const e of [waBack, waFront]) css(e, { left: (-waW / 2) + 'px', top: (-waH / 2) + 'px' });
 
-// ---- GAG 2: bullets (right edges kept ≤ x 845 so they stay out of the action rail), sweat, clip-art
+// ---- GAG 2: bullets (right edges kept ≤ x 830 so they stay out of the action rail), sweat, clip-art
 const BUL = [
-  { cls: 'b1', right: 835, top: 168, rot: 0.8 }, { cls: 'b2', right: 846, top: 226, rot: -2.6 },
-  { cls: 'b3', right: 800, top: 330, rot: 0.0 }, { cls: 'b4', right: 812, top: 486, rot: 2.4 },
+  { cls: 'b1', right: 835, top: 168, rot: 0.8 }, { cls: 'b2', right: 830, top: 226, rot: -2.6 },
+  { cls: 'b3', right: 800, top: 330, rot: 0.0 }, { cls: 'b4', right: 800, top: 486, rot: 2.4 },
 ];
 const bullets = BUL.map((b, i) => {
   const d = el('div', before, { class: 'bul ' + b.cls, lang: 'ar', dir: 'rtl' }, K.bullets[i]);
@@ -229,10 +230,12 @@ function renderDust(t) {
 
 // ============================================================ captions, end card, grain, wipe (wipe LAST)
 const stage = $('stage');
-const hook = makeCaption(K.hook, { y: 252 });
+// poster mode (?poster&t=3.72): the cover frame uses a larger hook box (same copy) and a small wordmark
+const hook = POSTER ? makeCaption(K.hook, { y: 268, size: 74, maxWidth: 960 }) : makeCaption(K.hook, { y: 252 });
 const capTr = makeCaption(K.cap_transitions, { y: 252 });
 const capTash = makeCaption(K.cap_tash, { y: 252 });
 stage.append(hook.el, capTr.el, capTash.el);
+if (POSTER) { const w = el('div', stage, { style: { position: 'absolute', left: '465px', top: '1588px', width: '150px' } }); w.innerHTML = wordmarkSVG({ width: 150 }); }
 const end = makeEndcard({ hero: K.end_hero, heroLimeWord: K.end_hero_lime, service: K.end_service, cta: K.end_cta, sub: K.end_sub,
   heroSize: 84, cy: 880, duration: T.end_dur });
 stage.appendChild(end.el);
@@ -454,6 +457,7 @@ function renderAfter(t) {
 }
 
 let lastShowB = null;
+const AFTER_LIFT = 140;
 function seek(t) {
   if (POSTER) t = Number(Q.get('t') || 3.72);
   const w = wipe.at(t, CUES.wipe.t0);
@@ -470,7 +474,8 @@ function seek(t) {
   let cs = showB ? lerp(1.035, 1.09, E.inOutSine(seg(t, 8.3, T.push[0]))) + 0.03 * E.inQuad(seg(t, ...T.push)) : 1 + 0.035 * seg(t, 0, 7.0);
   let shx = 0, shy = 0;
   for (const [ti, amp] of impacts) { const d = t - ti; if (d > 0 && d < 0.3) { const a = amp * Math.exp(-d / 0.055); shx += Math.sin(d * 90) * a; shy += Math.cos(d * 77) * a; } }
-  if (POSTER) cs = 1.0;
+  if (showB) shy -= AFTER_LIFT;          // the after is reframed higher behind the wipe's hidden cut (keeps its type off the action rail)
+  if (POSTER) { cs = 1.1; shy = 96; }
   $('cam').style.transform = `translate(${f2(shx)}px, ${f2(shy)}px) scale(${cs.toFixed(5)})`;
   // the slide
   const S = slideTransforms(t);
@@ -489,7 +494,7 @@ function seek(t) {
   eyes.set({ expr: exprAt(t, KEYS), blink: blinkV(t), look, cross: look.cross, spin: (t - T.dizzy[0]) * 640, tear, scale: face.s,
     pupil: t >= T.clip_drop && t < T.t_spin[0] ? 1.12 : 1 });
   // the cursor
-  cursor.style.display = cur.vis && !POSTER ? '' : 'none';
+  cursor.style.display = cur.vis ? '' : 'none';
   if (cur.vis) cursor.style.transform = `translate(${f2(cur.x - 42)}px, ${f2(cur.y - 506)}px) scale(${(1 - 0.16 * cur.press).toFixed(3)})`;
   // toolbar "transitions" icon lights up when the cursor clicks it
   $('tbMagic').style.opacity = t >= 4.1 && t < T.faint ? '1' : '0.75';

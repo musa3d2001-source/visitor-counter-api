@@ -51,7 +51,7 @@
   ],
   "music": [
     { "name": "silly_groove", "args": { "bpm": 120, "bars": 3, "key": "F" }, "at": "hook", "until": "postLand", "tape_stop": 0.38, "gain": 1.0 },
-    { "name": "khaleeji_trap", "args": { "bpm": 150, "bars": 3, "root": "D" }, "at": "drop", "until_end_snap": true, "gain": 0.9 }
+    { "name": "khaleeji_trap", "args": { "bpm": 150, "bars": 3, "root": "D" }, "at": "drop", "until_end_snap": true, "gain": 1.05 }
   ],
   "ducks": [
     { "at": "end", "dt": -0.1, "db": -12, "hold": 0.4 }
@@ -59,7 +59,7 @@
   "sfx": [
     { "sfx": "pop", "at": "eyesOpen", "dt": 0.0, "gain": 0.35, "args": { "f0": 500, "f1": 1300, "d": 0.06 }, "what": "eyes open" },
     { "sfx": "boing", "at": "proud", "dt": 0.0, "gain": 0.55, "args": { "pitch": 1.25, "d": 0.6 }, "what": "straightens up proudly" },
-    { "sfx": "click", "at": "flashArm", "dt": 0.0, "gain": 0.45, "what": "flash icon turns on" },
+    { "sfx": "click", "at": "flashArm", "dt": 0.0, "gain": 0.75, "what": "flash icon turns on" },
     { "sfx": "flash_charge", "at": "flash", "dt": 0.0, "gain": 0.55, "align": "hit", "args": { "d": 0.48 }, "what": "flash charging whine" },
     { "sfx": "flash_pop", "at": "flash", "dt": 0.0, "gain": 1.0, "what": "FLASH (white frames)" },
     { "sfx": "shutter", "at": "flash", "dt": 0.03, "gain": 0.7, "what": "shutter" },
@@ -81,8 +81,8 @@
     { "sfx": "whoosh_big", "at": "postLand", "dt": -0.04, "gain": 0.55, "align": "hit", "args": { "d": 0.4 }, "what": "photo flies into the post" },
     { "sfx": "thud", "at": "postLand", "dt": 0.0, "gain": 0.55, "what": "post card lands" },
     { "sfx": "caption_pop", "at": "cap2", "dt": 0.0, "gain": 0.45, "what": "caption 2" },
-    { "sfx": "womp_womp", "at": "womp", "dt": 0.0, "gain": 0.85, "args": { "d_note": 0.3, "last": 1.0 }, "cut_at": "scratch", "what": "sad trombone (cut by the scratch)" },
-    { "sfx": "record_scratch", "at": "scratch", "dt": 0.0, "gain": 0.9, "align": "hit", "what": "record scratch, freeze" },
+    { "sfx": "womp_womp", "at": "womp", "dt": 0.0, "gain": 0.62, "args": { "d_note": 0.3, "last": 1.0 }, "cut_at": "scratch", "what": "sad trombone (cut by the scratch)" },
+    { "sfx": "record_scratch", "at": "scratch", "dt": 0.0, "gain": 1.2, "align": "hit", "what": "record scratch, freeze" },
     { "sfx": "caption_pop", "at": "cap3", "dt": 0.0, "gain": 0.45, "what": "caption 3" },
     { "sfx": "pop", "at": "wipe", "dt": 0.01, "gain": 0.35, "args": { "f0": 300, "f1": 700, "d": 0.08 }, "what": "typing bubble in" },
     { "sfx": "tick", "at": "wipe", "dt": 0.16, "gain": 0.5, "args": { "freq": 2200 }, "what": "dot 1" },
