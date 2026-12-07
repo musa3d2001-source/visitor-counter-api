@@ -8,6 +8,7 @@ import { makeEyes, exprAt, lookAt, pose, blinkShape, makeCaption, povFonts, make
 import { makeStudio, makeBottle, makeFloor, makeBackdrop, makeParticles, makePost, DIM } from './layl-scene.js';
 import { makeBed, sheetH } from './bed.js';
 import { makeOutput } from './post.js';
+import { thickGlass, contactShadowTexture } from './glass.js';
 import { wordmarkSVG } from '/_system/brand/logo.mjs';
 
 const CUES = await (await fetch(new URL('./cues.json', import.meta.url))).json();
@@ -27,6 +28,8 @@ const END_SKIP = CUES.end_skip ?? 0, T_EC0 = T_END - END_SKIP;
 const CUT = { z: 2.0, gx: 540, gy: 1030, creep: 0.035, punch: 1.045, hold: 1.03 };
 // the typing bubble of the dots wipe = the bottle's own speech bubble, up-left of its face (the tail points down-right at it)
 const BUBBLE = { cx: 240, cy: 700 };
+// end-card hero size: «ارحم منتجك.» is short, so it lands big on one line (≤ 900 px wide)
+const HERO_PX = 136;
 
 // ------------------------------------------------------------------------------------------ fonts
 const fontsReady = (async () => {
@@ -52,6 +55,7 @@ const scene = new THREE.Scene(); scene.background = new THREE.Color(0, 0, 0);
 const camera = new THREE.PerspectiveCamera(60, W / H, 0.05, 60);
 
 const bottle = makeBottle(); scene.add(bottle.group);
+const TG = thickGlass(bottle.mats.glass);   // phone shots only: real thick-glass walls, heavy base, rim (see glass.js)
 bottle.group.traverse(o => { if (o.isMesh && ['glass', 'liquid', 'cap', 'nozzleRing'].includes(o.name)) o.castShadow = true; });
 const FRONT_Z = DIM.depth / 2 + DIM.bevel;
 const BASE_HW = DIM.body.a + DIM.bevel;                    // half-width of the base (the lean pivots on its edge)
@@ -71,14 +75,13 @@ const hotspot2 = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.42), hotMat);
 hotspot2.position.set(0.33, 0.62, FRONT_Z + 0.004); bottle.group.add(hotspot2);
 
 const bed = makeBed(); scene.add(bed.group);
-// soft contact shadow under the bottle's base (a dark radial decal on the sheet's dent; the sheet is flat there at y −0.02)
-const aoTex = (() => {
-  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
-  const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.55, 'rgba(0,0,0,.75)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-  x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c);
-})();
-const aoMat = new THREE.MeshBasicMaterial({ map: aoTex, color: 0x000000, transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
-const ao = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.62), aoMat); ao.rotation.x = -Math.PI / 2; ao.position.set(0, -0.017, 0); ao.renderOrder = 1; scene.add(ao);
+// soft contact shadow under the bottle's base (a dark decal on the sheet's dent; the sheet is flat there at y −0.02): a dense
+// core at the foot + a wide penumbra. Blended but kept in the OPAQUE list (transparent: false + custom blending), so the
+// transmission pass sees it too: through the heavy glass base the sheet reads shadowed, as it is under a real bottle.
+const aoMat = new THREE.MeshBasicMaterial({ map: contactShadowTexture(), color: 0x000000, transparent: false, opacity: 0.9, depthWrite: false,
+  blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+  polygonOffset: true, polygonOffsetFactor: -2 });
+const ao = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.8), aoMat); ao.rotation.x = -Math.PI / 2; ao.position.set(0, -0.017, 0); ao.renderOrder = 1; scene.add(ao);
 const floor = makeFloor(W, H); scene.add(floor);
 const backdrop = makeBackdrop(); scene.add(backdrop);
 const studio = makeStudio(renderer);
@@ -231,8 +234,9 @@ function renderGL(t, s, glKey, frameNo) {
   bottle.group.scale.set(bp.sx, bp.sy, bp.sx); bottle.group.rotation.set(bp.rx, 0, bp.rz); bottle.group.position.set(bp.px, bp.py, 0);
   // contact shadow on the sheet: under the whole base, slides to the pivot edge and narrows while it tips
   ao.visible = phone;
-  if (phone) { const k = clamp(Math.abs(bp.rz) / 0.34); ao.position.x = Math.sign(-bp.rz || 1) * k * BASE_HW * 0.62; ao.scale.set(lerp(1, 0.42, k), 1, lerp(1, 0.8, k)); aoMat.opacity = lerp(0.5, 0.62, k); }
+  if (phone) { const k = clamp(Math.abs(bp.rz) / 0.34); ao.position.x = Math.sign(-bp.rz || 1) * k * BASE_HW * 0.62; ao.scale.set(lerp(1, 0.42, k), 1, lerp(1, 0.8, k)); aoMat.opacity = lerp(0.9, 0.94, k); }
   bottle.group.updateMatrixWorld(true);
+  TG.uTG.value = phone ? 1 : 0; TG.uTGFlash.value = phone && s.fk ? 1 : 0;   // thick glass: phone shots only (the studio glass is the reference)
   bottle.liqUniforms.uGlow.value = s.glow; bottle.liqUniforms.uGlowY.value = phone ? 2 : (s.glowY ?? 2);
   bottle.liqUniforms.uRefr.value = phone ? 0.3 : s.refr; bottle.liqUniforms.uStripX.value = 9; bottle.liqUniforms.uStripI.value = 0;
   bottle.cap.position.y = DIM.plateau - 0.004 - (phone ? 0 : s.capPress) * 0.014;
@@ -530,7 +534,9 @@ const hook = makeCaption('POV: إنت منتج…\nوصاحبك قرّر يصو�
 const cap2 = makeCaption('٣ لايكات…\nوحدة منهم أمّه', { y: 260 });
 const cap3 = makeCaption('ونفس المنتج… عند طشّ:', { y: 260 });
 stage.append(hook.el, cap2.el, cap3.el);
-const end = makeEndcard({ hero: 'منتجك يستاهل أحسن من فلاش الجوال.', heroLimeWord: 'أحسن', service: 'صور إعلانية وريلز لمنتجك',
+// the series sign-off (owner, 7 Dec): «ارحم منتجك.» on one line, big; the WhatsApp row (kit option, default ON) is read at
+// runtime from the git-ignored common/contact.local.json and skipped if that file is missing
+const end = makeEndcard({ hero: 'ارحم منتجك.', heroLimeWord: 'ارحم', heroSize: HERO_PX, service: 'صور إعلانية وريلز',
   duration: DURATION - T_EC0 });   // the slow push runs to the last frame (no dead hold before the loop)
 stage.appendChild(end.el);
 const fict = document.createElement('div'); fict.className = 'fict'; fict.lang = 'ar'; fict.dir = 'rtl'; fict.textContent = 'ليل: علامة خيالية للعرض';

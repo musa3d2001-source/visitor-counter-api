@@ -11,6 +11,7 @@ import { clamp, lerp, E, css } from '/_system/motion/kit.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 let UID = 0;
+const CORE_MIN = 9;   // px: smallest ink core drawn inside a swelling dot (anything smaller reads as a pinhole)
 
 /** Key moments, seconds after t0. Exported so audio and picture share one source of truth. */
 export const WIPE = {
@@ -94,8 +95,10 @@ export function makeDotsWipe(opts = {}) {
       const vis = L < WIPE.open + 0.02;   // the swelling discs are replaced by the cover rect from the hold on
       d.lime.setAttribute('cx', pos[i].x); d.lime.setAttribute('cy', y.toFixed(1)); d.lime.setAttribute('r', vis ? Math.max(0, r).toFixed(1) : 0);
       // ink core only once the swell has begun (g > 0): while typing, the outBack pop-in pushes r past rim (= dotR) and
-      // would punch a 6–8 px ink pinhole into each lime dot
-      const coreR = vis && g > 0 ? Math.max(0, r - rim) : 0;
+      // would punch a 6–8 px ink pinhole into each lime dot. And never a core under CORE_MIN px: on the first swell frame
+      // r − rim is 0–4 px, which drew a 1–3 px dark speck (a pinhole) in the middle of the lime dot; one frame later the
+      // core is already ≥ 14 px (a clean lime ring), so hiding the sub-CORE_MIN cores changes nothing else.
+      const coreD = r - rim, coreR = vis && g > 0 && coreD >= CORE_MIN ? coreD : 0;
       d.core.setAttribute('cx', pos[i].x); d.core.setAttribute('cy', y.toFixed(1)); d.core.setAttribute('r', coreR.toFixed(1));
     });
     // cover + reveal holes (right → left), each hole edge with a thin lime rim

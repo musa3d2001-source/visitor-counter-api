@@ -24,7 +24,14 @@ const seg = (t, a, b) => clamp((t - a) / (b - a));
 const decay = (t, t0, tau = 0.09, f = 3.4) => { const d = t - t0; return d < 0 ? 0 : Math.exp(-d / tau) * Math.cos(2 * Math.PI * f * d); };
 const bump = k => Math.sin(Math.PI * clamp(k));
 const f2 = v => v.toFixed(2);
-const SX = 70, SY = 662, SW = 940, SH = 529;       // the slide on the page (before the camera)
+const SX = 70, SY = 662, SW = 940, SH = 529;       // the slide in RIG coordinates (the editor's own 1080-wide design space)
+// 7 Dec (owner note: the slide was too small and the lower ~40 % of the frame was dead black): the whole editor (bezel, app,
+// slide, cursor, dust) lives in #rig and is scaled ×1.1 about the frame's centre line, so the slide is 1034 px wide (1070 px
+// at the end of the before's camera creep). The editor block (top bar → thumbnail strip, rig y 500…1330) is centred between
+// the hook caption (bottom 450) and the bottom UI zone (1540): page y 550…1463. Below it the editor runs on (status row, then
+// a speaker-notes sheet) past the bottom of the frame.
+const RIG = { s: 1.1, tx: 540 - 540 * 1.1, ty: 0 };
+const rigPt = (x, y) => ({ x: RIG.tx + RIG.s * x, y: RIG.ty + RIG.s * y });   // rig → page (before the camera)
 const C = { ink: '#0B0B0B', paper: '#F5F5E9', lime: '#C6FF00', smoke: '#8E9088', char: '#1A1A18', line: '#2C2C29' };
 
 function el(tag, parent, attrs = {}, text = null) {
@@ -43,23 +50,10 @@ function svgIn(parent, markup) { parent.insertAdjacentHTML('beforeend', markup);
 // ============================================================ the room, the laptop, the editor (static)
 $('clockText').textContent = K.clock;
 $('counter').textContent = K.counter;
-(function deck() {      // a dark laptop keyboard deck in perspective, lit faintly by the screen
-  const s = $('deck'); const y0 = 1408, y1 = 1920;
-  const L = v => lerp(46, -150, v), R = v => lerp(1034, 1230, v), Y = v => y0 + (y1 - y0) * v;
-  let m = `<defs><linearGradient id="dk" x1="0" y1="${y0}" x2="0" y2="${y1}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#151514"/><stop offset="1" stop-color="#0B0B0B"/></linearGradient></defs>`;
-  m += `<path d="M${L(0)} ${y0} H${R(0)} L${R(1)} ${y1} H${L(1)} Z" fill="url(#dk)"/>`;
-  m += `<rect x="40" y="1404" width="1000" height="10" rx="5" fill="#1C1C1A"/>`;
-  const rows = [0.07, 0.19, 0.32, 0.46, 0.61, 0.77];
-  for (let j = 0; j < rows.length - 1; j++) {
-    const va = rows[j] + 0.012, vb = rows[j + 1] - 0.012, n = 13;
-    for (let i = 0; i < n; i++) {
-      const ua = (i + 0.08) / n, ub = (i + 0.92) / n;
-      const P = (u, v) => `${f2(lerp(L(v), R(v), u))},${f2(Y(v))}`;
-      m += `<path d="M${P(ua, va)} L${P(ub, va)} L${P(ub, vb)} L${P(ua, vb)} Z" fill="#141413" stroke="#1D1D1B" stroke-width="1.5"/>`;
-    }
-  }
-  s.innerHTML = m;
-})();
+$('notesText').textContent = K.notes;
+$('rig').style.transform = `translate(${f2(RIG.tx)}px, ${f2(RIG.ty)}px) scale(${RIG.s})`;
+// (the laptop keyboard deck under the screen is gone: the editor now fills the frame down to its bottom edge)
+const TBX = 918;        // the right-most toolbar icon (app x); 40 px further in than before, since the frame crops the app's sides
 (function toolbar() {   // generic icons only (no product's icon set), right → left like an Arabic UI
   const s = $('toolbar'), st = `fill="none" stroke="${C.smoke}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"`, y = 33;
   const ic = {
@@ -72,15 +66,15 @@ $('counter').textContent = K.counter;
     magic: x => `<path d="M${x - 12} ${y + 12} L${x + 6} ${y - 6}" ${st}/><path d="M${x + 9} ${y - 15} L${x + 11} ${y - 10} L${x + 16} ${y - 8} L${x + 11} ${y - 6} L${x + 9} ${y - 1} L${x + 7} ${y - 6} L${x + 2} ${y - 8} L${x + 7} ${y - 10} Z" fill="${C.smoke}"/>`,
   };
   let m = ''; const order = ['text', 'image', 'shapes', 'table', 'list', 'align'];
-  order.forEach((k, i) => { m += ic[k](958 - i * 74); });
-  m += `<path d="M${958 - 6 * 74 + 26} 16 V50" stroke="${C.line}" stroke-width="3"/>`;
-  m += `<g id="tbMagic">${ic.magic(958 - 6 * 74 - 22)}</g>`;   // "transitions" (the cursor clicks it before GAG 3)
-  m += `<rect x="24" y="12" width="96" height="42" rx="21" fill="#262624"/><path d="M62 22 L62 44 L80 33 Z" fill="${C.paper}"/>`;
+  order.forEach((k, i) => { m += ic[k](TBX - i * 74); });
+  m += `<path d="M${TBX - 6 * 74 + 26} 16 V50" stroke="${C.line}" stroke-width="3"/>`;
+  m += `<g id="tbMagic">${ic.magic(TBX - 6 * 74 - 22)}</g>`;   // "transitions" (the cursor clicks it before GAG 3)
+  m += `<rect x="64" y="12" width="96" height="42" rx="21" fill="#262624"/><path d="M102 22 L102 44 L120 33 Z" fill="${C.paper}"/>`;
   s.innerHTML = m;
 })();
-const TB_MAGIC = { x: 36 + 958 - 6 * 74 - 22, y: 500 + 66 + 33 };   // page position of the "transitions" icon
+const TB_MAGIC = { x: 36 + TBX - 6 * 74 - 22, y: 500 + 66 + 33 };   // rig position of the "transitions" icon
 const thumbs = (function () {
-  const s = $('thumbs'); let m = '';
+  const s = $('thumbs'); let m = '<g transform="translate(-40 0)">';   // 40 px in from the cropped right edge (the live thumbnail stays whole)
   for (let i = 0; i < 6; i++) {
     const x = 830 - i * 166;
     m += `<rect x="${x}" y="12" width="150" height="84" rx="5" fill="#FBFBF8" opacity="${i === 0 ? 1 : 0.9}"/>`;
@@ -96,7 +90,7 @@ const thumbs = (function () {
     <rect x="907" y="22" width="54" height="9" rx="2" fill="${C.ink}"/><rect x="893" y="36" width="68" height="9" rx="2" fill="${C.ink}"/>
     <rect x="921" y="52" width="40" height="5" rx="2" fill="#3E3E3A"/>
     <rect x="846" y="75" width="36" height="18" rx="4" fill="none" stroke="${C.ink}" stroke-width="2"/><rect x="885.5" y="75" width="36" height="18" rx="4" fill="none" stroke="${C.ink}" stroke-width="2"/>
-    <rect x="925" y="75" width="36" height="18" rx="4" fill="none" stroke="${C.ink}" stroke-width="2"/></g>`;
+    <rect x="925" y="75" width="36" height="18" rx="4" fill="none" stroke="${C.ink}" stroke-width="2"/></g></g>`;
   s.innerHTML = m;
   return { B: s.querySelector('#thB'), A: s.querySelector('#thA'), parts: [...s.querySelectorAll('#thB rect')] };
 })();
@@ -111,7 +105,8 @@ inner.appendChild(eyes.el);
 const beforeOver = el('div', inner, { style: { position: 'absolute', left: '0', top: '0', width: SW + 'px', height: SH + 'px' } });
 const afterOver = el('div', inner, { style: { position: 'absolute', left: '0', top: '0', width: SW + 'px', height: SH + 'px' } });
 
-// ---- GAG 1: WordArt «مُقدّمة»
+// ---- GAG 1: WordArt «مُقدّمة» (drops WA_DROP slide px: in the ×1.1 rig a 330 px drop started it under the hook caption)
+const WA_DROP = 235;
 const waBox = el('div', before, { style: { position: 'absolute', left: '470px', top: '86px', width: '0', height: '0' } });
 const waBack = el('div', waBox, { class: 'wa wa-back', lang: 'ar', dir: 'rtl' }, K.wordart);
 const waFront = el('div', waBox, { class: 'wa wa-front', lang: 'ar', dir: 'rtl' }, K.wordart);
@@ -125,10 +120,12 @@ const waFront = el('div', waBox, { class: 'wa wa-front', lang: 'ar', dir: 'rtl' 
 const waW = waFront.offsetWidth, waH = waFront.offsetHeight;
 for (const e of [waBack, waFront]) css(e, { left: (-waW / 2) + 'px', top: (-waH / 2) + 'px' });
 
-// ---- GAG 2: bullets (right edges kept ≤ x 830 so they stay out of the action rail), sweat, clip-art
+// ---- GAG 2: bullets, sweat, clip-art. In the ×1.1 rig the bullets' right edges sit ~30 slide px further in than before, so even
+// on the squash/bounce impact frames they stay at page x ≤ ~935 (out of the action rail); «الأهمية (مرة ثانية)» moves least
+// (it must keep clear of the face's right eye)
 const BUL = [
-  { cls: 'b1', right: 835, top: 168, rot: 0.8 }, { cls: 'b2', right: 830, top: 226, rot: -2.6 },
-  { cls: 'b3', right: 830, top: 322, rot: 0.0 }, { cls: 'b4', right: 800, top: 486, rot: 2.4 },
+  { cls: 'b1', right: 802, top: 168, rot: 0.8 }, { cls: 'b2', right: 801, top: 226, rot: -2.6 },
+  { cls: 'b3', right: 807, top: 322, rot: 0.0 }, { cls: 'b4', right: 777, top: 486, rot: 2.4 },
 ];
 const bullets = BUL.map((b, i) => {
   const d = el('div', before, { class: 'bul ' + b.cls, lang: 'ar', dir: 'rtl' });
@@ -159,7 +156,7 @@ const clip = el('div', beforeOver, { class: 'clip' });
 }
 
 // ---- THE AFTER: a TASH slide (paper, ink type, one lime accent: the sun the face lives in)
-const SUN = { x: 188, y: 218, r: 122 }, FACE_S = 0.66, RIGHT = 822;   // RIGHT: the after's text/card edge (slide x)
+const SUN = { x: 188, y: 218, r: 122 }, FACE_S = 0.66, RIGHT = 800;   // RIGHT: the after's text/card edge (slide x; was 822 before the ×1.1 rig; page ≤ ~916 before the push)
 const CARD = { w: 226, h: 126, top: 388, gap: 22 };
 const guides = svgIn(after, `<svg width="${SW}" height="${SH}" viewBox="0 0 ${SW} ${SH}" style="position:absolute;left:0;top:0;overflow:visible"></svg>`);
 const GUIDES = [['v', RIGHT - 3 * CARD.w - 2 * CARD.gap], ['v', SUN.x + SUN.r], ['v', RIGHT], ['h', SUN.y - SUN.r], ['h', CARD.top], ['h', CARD.top + CARD.h]].map(([o, p], i) => {
@@ -194,10 +191,9 @@ const sparkle = svgIn(afterOver, `<svg width="80" height="80" viewBox="-40 -40 8
   <path d="M0 -30 C3 -8 8 -3 30 0 C8 3 3 8 0 30 C-3 8 -8 3 -30 0 C-8 -3 -3 -8 0 -30 Z" fill="${C.ink}"/></svg>`);
 
 // ============================================================ cursor (lives on the laptop screen only)
-const cursorClip = el('div', $('cam'), { style: { position: 'absolute', left: '36px', top: '500px', width: '1008px', height: '890px', overflow: 'hidden', borderRadius: '24px' } });
+const cursorClip = el('div', $('rig'), { style: { position: 'absolute', left: '36px', top: '500px', width: '1008px', height: '1560px', overflow: 'hidden', borderRadius: '24px 24px 0 0' } });
 const cursor = $('cursor'); cursorClip.appendChild(cursor);
-cursorClip.parentNode.insertBefore(cursorClip, $('vignette'));
-const XS = [400, 330, 252, 228];        // the face's x after each bullet shoves it (slide px)
+const XS = [400, 330, 252, 236];        // the face's x after each bullet shoves it (slide px; the last +8 so SAMPLE's ink stays at page x ≥ 72 in the ×1.1 rig)
 const CLIP_AT = { x: XS[3] - 68, y: 316 };                         // the clip-art lands on the screen-left eye
 const clipDrag = { x: SX + CLIP_AT.x, y: SY + CLIP_AT.y };          // page point of the clip-art centre at the drop
 const CUR = [   // [t, x, y, ease] page coordinates of the cursor tip
@@ -228,7 +224,7 @@ function cursorState(t) {
 }
 
 const dust = el('div', $('cam'), { style: { position: 'absolute', left: '0', top: '0', width: '1080px', height: '1920px', pointerEvents: 'none' } });
-$('cam').insertBefore(dust, cursorClip);
+$('rig').insertBefore(dust, cursorClip);
 const PUFF = (() => { const r = rng(77); return Array.from({ length: 8 }, (_, i) => {
   const side = i % 2 ? 1 : -1, edge = side < 0 ? SX : SX + SW;       // the slide's two side edges (where they meet the floor)
   const p = { x0: edge - side * lerp(6, 70, r()), vx: side * lerp(50, 120, r()), vy: -lerp(18, 56, r()), r: lerp(11, 22, r()), d: r() * 0.04 };
@@ -248,12 +244,17 @@ const hook = POSTER ? makeCaption(K.hook, { y: 268, size: 74, maxWidth: 960 }) :
 const capTr = makeCaption(K.cap_transitions, { y: 252 });
 const capTash = makeCaption(K.cap_tash, { y: 252 });
 stage.append(hook.el, capTr.el, capTash.el);
-if (POSTER) { const w = el('div', stage, { style: { position: 'absolute', left: '465px', top: '1588px', width: '150px' } }); w.innerHTML = wordmarkSVG({ width: 150 }); }
+if (POSTER) {   // the small wordmark sits in the empty speaker-notes field (its placeholder is hidden on the cover only)
+  const w = el('div', stage, { style: { position: 'absolute', left: '465px', top: '1588px', width: '150px' } }); w.innerHTML = wordmarkSVG({ width: 150 });
+  $('notesText').style.display = 'none';
+}
+// 7 Dec (owner note): the hero is now short («ارحم سلايدك.»), so it lands big on ONE line
 const end = makeEndcard({ hero: K.end_hero, heroLimeWord: K.end_hero_lime, service: K.end_service, cta: K.end_cta, sub: K.end_sub,
-  heroSize: 84, cy: 880, duration: T.end_dur });
+  heroSize: 124, cy: 860, duration: T.end_dur });   // 124 px: one line ~830 px wide; cy 860 keeps «ارحم»'s ink above y 900 (rail)
+if (end.layout.hero.lines !== 1 || end.layout.hero.w > 900) console.warn(`end card hero: ${end.layout.hero.lines} lines, ${end.layout.hero.w} px`);
 stage.appendChild(end.el);
 const grainCv = el('canvas', stage, { id: 'grain', width: 1080, height: 1920 });
-const wipe = makeDotsWipe({ cy: 1040 });
+const wipe = makeDotsWipe({ cy: 1146 });     // on the fallen slide's far edge, just above the x_x face (same spot as before the ×1.1 rig)
 stage.appendChild(wipe.el);
 window.EP2 = { cues: CUES, captions: { hook: hook.lines, transitions: capTr.lines, tash: capTash.lines, sizes: [hook.size, capTr.size, capTash.size], bottoms: [hook.bottom, capTr.bottom, capTash.bottom] },
   end: end.layout, wipe: wipe.cues(CUES.wipe.t0) };
@@ -408,7 +409,7 @@ function renderBefore(t) {
   const vis = t >= T.wa_fall;
   waBox.style.display = vis ? '' : 'none';
   if (vis) {
-    const y = t < T.slam ? -330 * (1 - fall * fall) : 0;
+    const y = t < T.slam ? -WA_DROP * (1 - fall * fall) : 0;
     const d = decay(t, T.slam, 0.06, 4.5);
     const s = t < T.slam ? 1.25 - 0.25 * fall : 1;
     const rot = t < T.slam ? lerp(-16, -6, fall) : -6 - 4 * decay(t, T.slam, 0.08, 3.2);
@@ -491,8 +492,9 @@ function renderAfter(t) {
 }
 
 let lastShowB = null;
-const AFTER_LIFT = 140;
-const CAM_O = { x: 540, y: 930 };       // = #cam transform-origin
+const AFTER_LIFT = 140;                 // the after has no captions: reframed higher behind the wipe's hidden cut (slide centre ≈ y 880)
+const CAM_O = rigPt(SX + SW / 2, SY + SH / 2);   // = #cam transform-origin (the slide centre on the page: 540, 1019.15)
+$('cam').style.transformOrigin = `${f2(CAM_O.x)}px ${f2(CAM_O.y)}px`;
 // (the spin, flip and yank get shutter motion blur by sub-frame accumulation in src/shutter.mjs, after the render)
 function outerTransform(S) { return `translate(${f2(S.tx)}px, ${f2(S.ty)}px) perspective(1800px) rotateY(${f2(S.ry)}deg) rotate(${f2(S.rz)}deg) scale(${S.sc.toFixed(4)})`; }
 function seek(t) {
@@ -509,16 +511,19 @@ function seek(t) {
   }
   // camera: a slow creep, impact shakes (3 in the whole piece), then a real 7 % push on the winking face into the cut
   const face = faceAt(t);
-  let cs = showB ? lerp(1.035, 1.07, E.inOutSine(seg(t, T.stand[0] + 0.2, T.push[0]))) : 1 + 0.035 * seg(t, 0, 7.0);
+  // (the after's creep starts at 1.0, not 1.035: in the ×1.1 rig that keeps the refreshed slide the same size as the before's
+  // last frame, 1034 → 1070 px wide, instead of bleeding off both sides; the cut under the wipe's full cover hides the step)
+  let cs = showB ? lerp(1.0, 1.035, E.inOutSine(seg(t, T.stand[0] + 0.2, T.push[0]))) : 1 + 0.035 * seg(t, 0, 7.0);
   let shx = 0, shy = 0;
   for (const [ti, amp] of impacts) { const d = t - ti; if (d > 0 && d < 0.3) { const a = amp * Math.exp(-d / 0.055); shx += Math.sin(d * 90) * a; shy += Math.cos(d * 77) * a; } }
   if (showB) shy -= AFTER_LIFT;          // the after is reframed higher behind the wipe's hidden cut (keeps its type off the action rail)
   if (showB && t > T.push[0]) {          // push about the face's on-screen point (it stays put, everything else grows away)
     const pk = 1 + 0.07 * E.inOutSine(seg(t, ...T.push));
-    const Fx = CAM_O.x + (SX + face.x - CAM_O.x) * cs + shx, Fy = CAM_O.y + (SY + face.y - CAM_O.y) * cs + shy;
+    const fp = rigPt(SX + face.x, SY + face.y);
+    const Fx = CAM_O.x + (fp.x - CAM_O.x) * cs + shx, Fy = CAM_O.y + (fp.y - CAM_O.y) * cs + shy;
     shx = pk * shx + (1 - pk) * (Fx - CAM_O.x); shy = pk * shy + (1 - pk) * (Fy - CAM_O.y); cs *= pk;
   }
-  if (POSTER) { cs = 1.1; shy = 96; }
+  if (POSTER) { cs = 1.0; shy = 0; }     // the ×1.1 rig already frames the slide as the old poster camera did
   $('cam').style.transform = `translate(${f2(shx)}px, ${f2(shy)}px) scale(${cs.toFixed(5)})`;
   // the slide
   const S = slideTransforms(t);

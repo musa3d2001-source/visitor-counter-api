@@ -13,6 +13,7 @@ COPY = {
     'hook': 'POV: إنت سلايد… والطالب توّه بادي الساعة ٣ الفجر',
     'clock': '٣:٠٠ ص',
     'counter': '١ / ٤٧',
+    'notes': 'اضغط هنا وأضف ملاحظات المتحدث',   # the empty speaker-notes field's placeholder (editor UI under the slide)
     'wordart': 'مُقدّمة',
     'bullets': ['• التعريف', '• الأهمية', '• الأهمية (مرة ثانية)', '• شكراً لحسن استماعكم'],
     'watermark': 'SAMPLE',
@@ -21,12 +22,13 @@ COPY = {
     'title': 'الطاقة الشمسية',
     'subtitle': '٣ أفكار… وبس.',
     'cards': ['ليش؟', 'شلون؟', 'وين؟'],
-    'end_hero': 'سلايدك يستاهل أحسن من الساعة ٣ الفجر.',
-    'end_hero_lime': 'أحسن',
+    'end_hero': 'ارحم سلايدك.',          # owner note (7 Dec): a short hero (the previous line was too long)
+    'end_hero_lime': 'ارحم',
     'end_service': 'تصميم برزنتيشن وتنسيق تقارير وبحوث',
     'end_cta': 'دزّ لنا بالخاص… بس مو آخر ليلة.',
     'end_sub': 'للطلاب',
-    # the handles are fixed in the kit (common/endcard.js HANDLES): «إنستقرام: ‎@tash.creative.kw» «تيك توك: ‎@tash.creative»
+    # the handles are fixed in src/endcard-ep2.js HANDLES: «إنستقرام: ‎@tash.creative.kw» «تيك توك: ‎@tash.creative»;
+    # the «واتساب:» row's number is read at runtime from the git-ignored common/contact.local.json (never written here)
 }
 
 # ---------------------------------------------------------------- picture timing

@@ -1,8 +1,11 @@
 // POV series — END CARD (ink, ~2.2 s, loop-friendly: no fade, the last frame is a held composed frame).
 // Stack (centred): طشّ wordmark (its lime dots type once, then the body wipes right→left and slams; shadda lands)
 // → hero line (Alexandria 800, paper, one lime word) → optional sub chip (e.g. «للطلاب») → service line
-// → «دزّ لنا بالخاص» lime pill → the two handles (Arabic label right, handle an LTR isolate with U+200E before @).
+// → «دزّ لنا بالخاص» lime pill → the contact rows: «واتساب:» + number (option `whatsapp`, default ON, Paper label) above the
+// two handles (Arabic label right, handle/number an LTR isolate with U+200E before it).
 // Timing lives in ./endcard-cues.json (shared with sfx.py sonic_logo_pov()).
+// The WhatsApp number is NEVER in this repo: it is read at runtime from the git-ignored ./contact.local.json
+// ({"whatsapp_display": "…"}). If that file is missing or unreadable, the row is skipped silently and the stack re-centres.
 //
 //   await povFonts();
 //   const end = makeEndcard({ hero: 'شغلك يستاهل يلمع', heroLimeWord: 'يلمع', service: 'عروض، تقارير، بوسترات', sub: 'للطلاب' });
@@ -17,11 +20,24 @@ export const HANDLES = Object.freeze({
   ig: { label: 'إنستقرام:', handle: '‎@tash.creative.kw' },   // «إنستقرام: ‎@tash.creative.kw»
   tt: { label: 'تيك توك:', handle: '‎@tash.creative' },        // «تيك توك: ‎@tash.creative»
 });
+// «واتساب: ‎<number>»: the label is fixed here, the number comes from the git-ignored contact.local.json at runtime
+// (Latin digits and spaces only, e.g. «#### ####»). null when the file is missing, unreadable or malformed.
+export const WHATSAPP_LABEL = 'واتساب:';
+export const CONTACT = await (async () => {
+  try {
+    const r = await fetch('/18-pov-series/common/contact.local.json', { cache: 'no-store' });
+    if (!r.ok) return null;
+    const j = await r.json();
+    const d = typeof j?.whatsapp_display === 'string' ? j.whatsapp_display.trim().replace(/\s+/g, ' ') : '';
+    return /^[0-9][0-9 ]{4,22}[0-9]$/.test(d) ? Object.freeze({ whatsapp_display: d }) : null;
+  } catch { return null; }
+})();
 const C = { ink: '#0B0B0B', paper: '#F5F5E9', lime: '#C6FF00', smoke: '#8E9088', char: '#1A1A18', line: '#2C2C29' };
 const NS = 'http://www.w3.org/2000/svg';
 const SAFE = { top: 236, bottom: 1500, railX: 930, railY: 900 };
 let UID = 0;
 const DOT_BIG = 2.1;   // typing row scale before the snap
+const T_WA = EC.whatsapp ?? +(EC.handles[0] - (EC.handles[1] - EC.handles[0])).toFixed(3);   // WhatsApp row rises one stagger before the handles
 
 function div(parent, styles = {}, text = null) {
   const d = document.createElement('div'); css(d, { position: 'absolute', ...styles });
@@ -38,11 +54,12 @@ function shrinkTo(el, maxW, minPx) {  // font shrink until the element fits maxW
  * makeEndcard(params) → { el, at(t, t0), render(τ), cues(t0), duration, layout }
  * params: hero (string, ≤ 2 lines), heroLimeWord (a word or phrase inside hero, coloured lime), service (string),
  *         cta (default «دزّ لنا بالخاص»), sub (chip text, optional), small (corner label, Latin mono, optional),
- *         logoW (px, 380), cy (stack centre y, 860), heroSize (px, 92), duration (s, EC.duration)
+ *         logoW (px, 380), cy (stack centre y, 860), heroSize (px, 92), duration (s, EC.duration),
+ *         whatsapp (true: a «واتساب:» row above the handles when contact.local.json is readable; false: no row)
  */
 export function makeEndcard(p = {}) {
   const o = { hero: '', heroLimeWord: null, service: '', cta: 'دزّ لنا بالخاص', sub: null, small: null, logoW: 380, cy: 860, heroSize: 92,
-    duration: EC.duration, ...p };
+    duration: EC.duration, whatsapp: true, ...p };
   const root = document.createElement('div');
   css(root, { position: 'absolute', left: '0', top: '0', width: '1080px', height: '1920px', overflow: 'hidden', background: C.ink, display: 'none' });
   root.className = 'pov-endcard';
@@ -73,15 +90,15 @@ export function makeEndcard(p = {}) {
   if (service) { service.dir = 'rtl'; service.lang = 'ar'; serviceIn = div(service, { position: 'relative', display: 'inline-block', maxWidth: '780px', textWrap: 'balance' }, o.service); }
 
   const cta = div(card, { left: '0', top: '0', display: 'inline-flex', alignItems: 'center', borderRadius: '999px', background: C.lime, color: C.ink,
-    fontFamily: FONT.alexandria, fontWeight: '800', fontSize: '52px', lineHeight: '1', padding: '0.3em 0.9em 0.44em', whiteSpace: 'nowrap',
-    direction: 'rtl', letterSpacing: '0' }, o.cta);
+    fontFamily: FONT.alexandria, fontWeight: '800', fontSize: '52px', lineHeight: '1', padding: 'calc(0.3em + 10px) 0.9em calc(0.44em + 2px)', whiteSpace: 'nowrap',
+    direction: 'rtl', letterSpacing: '0' }, o.cta);   // +10 px top / +2 px bottom (7 Dec): the shadda of «دزّ» sat on the pill's top edge
   cta.dir = 'rtl'; cta.lang = 'ar';
 
-  const handleRow = h => {
+  const handleRow = (h, labelColor = C.smoke) => {
     const row = div(card, { left: '0', top: '0', whiteSpace: 'nowrap', direction: 'rtl', lineHeight: '1.3' });
     row.dir = 'rtl';
     const lab = document.createElement('span'); lab.textContent = h.label; lab.lang = 'ar';
-    css(lab, { fontFamily: FONT.plex, fontWeight: '500', fontSize: '38px', color: C.smoke, letterSpacing: '0' });
+    css(lab, { fontFamily: FONT.plex, fontWeight: '500', fontSize: '38px', color: labelColor, letterSpacing: '0' });
     const hd = document.createElement('bdi'); hd.dir = 'ltr'; hd.textContent = h.handle;
     css(hd, { fontFamily: FONT.mono, fontWeight: '500', fontSize: '36px', color: C.paper, letterSpacing: '0', unicodeBidi: 'isolate', marginRight: '0.3em' });
     row.append(lab, document.createTextNode(' '), hd);
@@ -89,6 +106,8 @@ export function makeEndcard(p = {}) {
     if (row.textContent !== want) console.error('endcard: handle text mismatch', row.textContent, want);
     return row;
   };
+  // WhatsApp first (the main contact: Paper label instead of Smoke), then the two handles
+  const waRow = o.whatsapp && CONTACT ? handleRow({ label: WHATSAPP_LABEL, handle: '\u200E' + CONTACT.whatsapp_display }, C.paper) : null;
   const igRow = handleRow(HANDLES.ig), ttRow = handleRow(HANDLES.tt);
 
   const small = o.small ? div(card, { left: '72px', top: SAFE.top + 'px', fontFamily: FONT.mono, fontWeight: '600', fontSize: '22px',
@@ -116,10 +135,13 @@ export function makeEndcard(p = {}) {
   const heroH = heroIn.offsetHeight, subH = sub ? sub.offsetHeight : 0, servH = serviceIn ? serviceIn.offsetHeight : 0;
   const ctaH = cta.offsetHeight, rowH = igRow.offsetHeight;
   const GAP = { wm: 70, hero: 34, sub: 30, service: 50, cta: 50, rows: 8 };
-  const parts = [['wm', logoH, GAP.wm], ['hero', heroH, sub ? GAP.hero : GAP.sub]];
+  const heroGap = Math.round((sub ? GAP.hero : GAP.sub) * Math.max(1, o.heroSize / 92));   // a bigger hero gets more air below it
+  const parts = [['wm', logoH, GAP.wm], ['hero', heroH, heroGap]];
   if (sub) parts.push(['sub', subH, GAP.sub]);
   if (service) parts.push(['service', servH, GAP.service]);
-  parts.push(['cta', ctaH, GAP.cta], ['ig', rowH, GAP.rows], ['tt', rowH, 0]);
+  parts.push(['cta', ctaH, GAP.cta]);
+  if (waRow) parts.push(['wa', waRow.offsetHeight, GAP.rows]);
+  parts.push(['ig', rowH, GAP.rows], ['tt', rowH, 0]);
   const total = parts.reduce((a, [, h, g]) => a + h + g, 0);
   let y = Math.max(SAFE.top + 40, o.cy - total / 2);
   const Y = {};
@@ -131,11 +153,11 @@ export function makeEndcard(p = {}) {
   css(hero, { top: Y.hero + 'px' });
   if (sub) place(sub, Y.sub);
   if (service) css(service, { top: Y.service + 'px' });
-  place(cta, Y.cta); place(igRow, Y.ig); place(ttRow, Y.tt);
-  const layout = { wordmark: { x: lx, y: ly, w: o.logoW, h: logoH }, top: Y.wm, bottom: y, Y };
+  place(cta, Y.cta); if (waRow) place(waRow, Y.wa); place(igRow, Y.ig); place(ttRow, Y.tt);
+  const layout = { wordmark: { x: lx, y: ly, w: o.logoW, h: logoH }, top: Y.wm, bottom: y, Y, whatsapp: !!waRow };
   // safe-zone self-check (warns in the renderer log)
   if (layout.bottom > SAFE.bottom) console.warn(`endcard: stack bottom ${layout.bottom.toFixed(0)} > ${SAFE.bottom}`);
-  for (const [name, e] of [['service', serviceIn], ['cta', cta], ['ig', igRow], ['tt', ttRow]]) {
+  for (const [name, e] of [['service', serviceIn], ['cta', cta], ['wa', waRow], ['ig', igRow], ['tt', ttRow]]) {
     if (!e) continue; const r = e.getBoundingClientRect();
     if (r.bottom > SAFE.railY && r.right > SAFE.railX) console.warn(`endcard: ${name} reaches x ${r.right.toFixed(0)} below y ${SAFE.railY} (action rail)`);
   }
@@ -185,6 +207,7 @@ export function makeEndcard(p = {}) {
     if (sub) rise(sub, τ, EC.sub, { dy: 0, dur: 0.32, blur: 0, scaleFrom: 0.6 });
     if (serviceIn) rise(serviceIn, τ, EC.service, { dy: 30 });
     rise(cta, τ, EC.cta, { dy: 26, dur: 0.4, blur: 0, scaleFrom: 0.86 });
+    if (waRow) rise(waRow, τ, T_WA, { dy: 22, blur: 6 });
     rise(igRow, τ, EC.handles[0], { dy: 22, blur: 6 }); rise(ttRow, τ, EC.handles[1], { dy: 22, blur: 6 });
     if (small) css(small, { opacity: clamp((τ - EC.small) / 0.2).toFixed(3) });
   }

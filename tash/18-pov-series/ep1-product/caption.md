@@ -1,5 +1,8 @@
 # Captions / POV EP1: «إنت منتج…»
 
+**Status:** sent to the owner on 7 Dec; not approved yet, not published. A copy with the WhatsApp line is in the
+private repo only (`tash-work/pov-series/captions-with-whatsapp.md`); this public file never carries the number.
+
 There are two captions in Kuwaiti Arabic: one for Instagram Reels and one for TikTok. Copy each block as it is. The
 handles carry an invisible U+200E before the @, so they show the right way round inside Arabic text.
 
@@ -10,8 +13,8 @@ Post with `TASH-pov-product-9x16.mp4` (our music), or with the `-sfx` version pl
 
 ```
 فلاش بالويه، إبهام على العدسة، والبورتريه قرّر إن البطل هو الجوراب.
-منتجك تعبت عليه… يستاهل صورة أحسن من جذي.
-صور إعلانية وريلز لمنتجك… دزّ لنا بالخاص
+منتجك تعبت عليه… ارحم منتجك.
+صور إعلانية وريلز… دزّ لنا بالخاص
 إنستقرام: ‎@tash.creative.kw
 تيك توك: tash.creative
 
@@ -25,7 +28,7 @@ lands.
 ```
 POV: صاحبك قرّر يصوّر منتجك بروحه
 ٣ لايكات: أمّه، وإنت، وواحد ضغطها بالغلط.
-خلّ إعلانك علينا… دزّ لنا بالخاص
+ارحم منتجك… دزّ لنا بالخاص
 تيك توك: ‎@tash.creative
 إنستقرام: tash.creative.kw
 

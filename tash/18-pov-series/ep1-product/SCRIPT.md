@@ -22,7 +22,7 @@ Files:
 - **البوست:** ٣ لايكات… وحدة منهم أمّه. دمعة ووَمب وَمب.
 
 بعدين خدش أسطوانة، وتجميد، و«ونفس المنتج… عند طشّ:». نقاط طشّ تمسح الشاشة ونطلع بستوديو حقيقي: إضاءة، رذاذ
-بالتصوير البطيء، العيون تطلع «كول»، وغمزة ولمعة على الغطا. والخاتمة: «منتجك يستاهل أحسن من فلاش الجوال.»
+بالتصوير البطيء، العيون تطلع «كول»، وغمزة ولمعة على الغطا. والخاتمة (توقيع السلسلة): «ارحم منتجك.»
 
 **English:** A product with eyes lives through every DIY phone-photo sin:
 - the harsh flash, with red-eye;
@@ -31,7 +31,8 @@ Files:
 - the post that gets 3 likes, one of them his mum.
 
 Then a record scratch, the TASH typing-dots wipe, and the same bottle gets the TASH studio treatment: lighting, a
-slow-motion mist, a cool look and a wink. The end card says "Your product deserves better than a phone flash."
+slow-motion mist, a cool look and a wink. The end card signs off with the series line «ارحم منتجك.» ("have mercy on
+your product"), then the WhatsApp row and the two handles.
 
 **Why it can trend:**
 - Everyone has taken, or received, *that* photo. The joke is recognition, not a sales pitch.
@@ -78,7 +79,7 @@ is 0.5 s earlier than v1, still on the 120 bpm grid before the drop and the 150 
 | 9.30 | A2 hero | Hero push-in on the black floor. |
 | 10.10 | A2 | **The eyes pop** onto the glass, cool and confident. |
 | 10.50 | A2 | **Wink** at the lens (the open eye's pupil looks into the lens), with a four-point star "ting" on the cap, 1.5x bigger than v1. Open again at 10.86. |
-| 11.30 | E end | End card, entered 0.12 s into its own timeline (`end_skip`), so its first frame already shows the typing dots. Snap and «طشّ» hit at 11.52. Hero line and CTA hold for about 2.2 s. |
+| 11.30 | E end | End card, entered 0.12 s into its own timeline (`end_skip`), so its first frame already shows the typing dots. Snap and «طشّ» hit at 11.52. Hero «ارحم منتجك.» at 11.58, then the service line, the CTA and the contact rows (WhatsApp 11.80, Instagram 11.86, TikTok 11.92); everything holds to the end. |
 | 14.00 | — | End (420 frames). |
 
 ## ٣. كل النصوص على الشاشة / Every on-screen string (rendered letter for letter)
@@ -89,16 +90,17 @@ is 0.5 s earlier than v1, still on the 120 bpm grid before the drop and the 150 
 | ٣ لايكات… / وحدة منهم أمّه | caption 2 | 5.05–6.50 |
 | ٣ لايكات | post card footer, next to the heart | 4.75 until the wipe covers |
 | ونفس المنتج… عند طشّ: | caption 3 | 6.55 until the wipe covers |
-| منتجك يستاهل أحسن من فلاش الجوال. | end-card hero line (3 lines, «أحسن» in Lime) | 11.58–14.0 |
-| صور إعلانية وريلز لمنتجك | end-card service line | 11.74–14.0 |
+| ارحم منتجك. | end-card hero line (1 line, Alexandria 800 at 136 px, «ارحم» in Lime) | 11.58–14.0 |
+| صور إعلانية وريلز | end-card service line | 11.74–14.0 |
 | دزّ لنا بالخاص | end-card CTA pill | 11.80–14.0 |
+| واتساب: ‎(number) | end-card FIRST contact row, Paper label; the number is an LTR isolate with U+200E before it. WhatsApp row read at runtime from common/contact.local.json (git-ignored; the number is never written in this repo) | 11.80–14.0 |
 | إنستقرام: ‎@tash.creative.kw | end-card handle (LTR isolate, U+200E before @) | 11.86–14.0 |
 | تيك توك: ‎@tash.creative | end-card handle (LTR isolate, U+200E before @) | 11.92–14.0 |
 | طشّ | end-card wordmark (kit logo) | 11.52–14.0 |
 | ليل: علامة خيالية للعرض | end-card corner note (Smoke, top-right) | 11.92–14.0 |
 | ليل: علامة خيالية للعرض | poster only: under the «طشّ» wordmark in the cover chip | poster |
 | PORTRAIT, 1x / 2x / 3x / 4x, HD | generic camera UI (Latin, no brand look-alike) | 0–4.75 |
-| ليل / LAYL / EAU DE PARFUM · No.07 | the bottle's own label (LAYL asset; tiny, not key text) | throughout |
+| ليل / LAYL / EAU DE PARFUM · No.07 | the bottle's own label (LAYL asset; small, not key text, but legible in every shot, §٩) | throughout |
 
 Notes:
 - The digits in Arabic lines are Arabic-Indic (٣).
@@ -189,7 +191,7 @@ at 11.37, tick 3 at 11.45, the «طشّ» hit at 11.52 (the snap) and the shadda
 Run everything from `tash/`.
 
 ```bash
-# picture (silent), about 8 min on 2 workers (420 frames in 455 s)
+# picture (silent), about 7 min on 2 workers (420 frames in 419 s)
 node _system/tools/render.mjs --page 18-pov-series/ep1-product/src/index.html \
      --out 18-pov-series/ep1-product/_work/silent.mp4 --workers 2
 # sound: writes _work/full.wav and _work/sfx.wav (−13.85 LUFS, TP ≤ −2.8, so the AAC lands at −14.0 / ≤ −1.5) + _work/cues-resolved.json
@@ -207,8 +209,13 @@ cd ../.. && node _system/tools/render.mjs --page 18-pov-series/ep1-product/src/i
 # label «ليل: علامة خيالية للعرض», bottom camera controls hidden)
 node _system/tools/render.mjs --page "18-pov-series/ep1-product/src/index.html?poster&pt=1.8" --stills 0 --stills-dir 18-pov-series/ep1-product/_work/poster
 cp 18-pov-series/ep1-product/_work/poster/still_000.00.png 18-pov-series/ep1-product/poster.png
-# contact sheet (4 frames per second)
-bash _system/tools/contact.sh 18-pov-series/ep1-product/TASH-pov-product-9x16.mp4 18-pov-series/ep1-product/contact-sheet.png 4
+# contact sheet (4 frames per second). The tracked sheet is made from a copy with the WhatsApp row covered by an ink bar
+# (this repo is public); the uncovered sheet stays in the git-ignored _work/
+ffmpeg -loglevel error -y -i 18-pov-series/ep1-product/TASH-pov-product-9x16.mp4 -an \
+  -vf "drawbox=x=350:y=1150:w=380:h=82:color=0x2C2C29@1:t=fill:enable='gte(t,11.75)'" \
+  -c:v libx264 -crf 12 -preset fast 18-pov-series/ep1-product/_work/contact-redacted.mp4
+bash _system/tools/contact.sh 18-pov-series/ep1-product/_work/contact-redacted.mp4 18-pov-series/ep1-product/contact-sheet.png 4
+bash _system/tools/contact.sh 18-pov-series/ep1-product/TASH-pov-product-9x16.mp4 18-pov-series/ep1-product/_work/contact-sheet-full.png 4
 ```
 
 Debug: `?noeyes` hides the eyes. `window.POV_EP1` exposes the cues, the wipe and end-card cues, the end-card layout,
@@ -221,9 +228,12 @@ close-up, `face` (the face centre in stage px).
 - `src/bed.js`: the bed set (floral sheet, pillow, sock, cable).
 - `src/post.js`: the phone and studio looks, and the wrong portrait mask.
 - `src/layl-scene.js`: the LAYL bottle and studio, copied verbatim from the concept ad.
+- `src/glass.js`: the thick-glass look of that bottle in the phone shots, and the contact-shadow texture (owner-notes pass);
+  its label band keeps the gold print legible over the heavy base (review round 2, §٩).
 - `audio.py`: the two mixes.
 
-The kit in `18-pov-series/common/` and `_system/` is used read-only and was not modified by this episode. Note: the FIX
+`_system/` is used read-only. The owner-notes pass (§٨) changed two kit files: `common/endcard.js` (the WhatsApp row option,
+default ON, and a hero gap that scales with `heroSize`) and `common/dotswipe.js` (no ink core under 9 px). Earlier note: the FIX
 render picked up a kit change made outside this episode (`common/dotswipe.js`, in commit 3425353: the ink core of each
 dot is drawn only once the swell has begun, g > 0, which removes a 6–8 px ink pinhole in each typing dot). If that
 change is reverted, the dots in the wipe (6.82–7.3) will differ from this MP4.
@@ -255,4 +265,126 @@ shadow; the flash veil decays fast after the 3 white frames; the poster's top ca
 box; the caption hashtags now say ads (#إعلانات_منتجات #تصميم_إعلانات #ProductAds) and the TikTok line says
 «خلّ إعلانك علينا…», because photo shoots are not a TASH service.
 
-**Declined:** changing «فلاش الجوال» to «فلاش التلفون» (the spec copy is final; that is the director's call).
+**Declined:** changing «فلاش الجوال» to «فلاش التلفون» (the spec copy is final; that is the director's call). Superseded in §٨:
+the owner replaced the whole hero line with «ارحم منتجك.».
+
+## ٨. ملاحظات المالك / What changed in the owner-notes pass (7 Dec)
+
+The previous finals (both MP4s, `silent.mp4`, poster, contact sheet, SCRIPT, caption, audio.py, src/ and the kit files)
+are kept in `_work/prev2/` (git-ignored). The sound was not remixed: `_work/full.wav` and `_work/sfx.wav` were re-muxed as
+they were, with the §٦ mux lines.
+
+**1. End-card hero.** The hero line is now «ارحم منتجك.» on one line at 136 px (fits the 900 px measure), with «ارحم» in
+lime. The service line is now «صور إعلانية وريلز». The CTA «دزّ لنا بالخاص» and the corner label «ليل: علامة خيالية للعرض»
+are unchanged. `src/cues.json` never quoted the hero; `caption.md` does not quote it either (it is unchanged).
+
+**2. WhatsApp row.** The end card now has a WhatsApp row, the first contact row (above Instagram): «واتساب:» in Paper,
+then the display number as an LTR isolate with U+200E, in the same type as the handle rows, rising at 11.80 just before
+the handles (11.86, 11.92). No logo. WhatsApp row read at runtime from common/contact.local.json (git-ignored); the
+number is not in this repo. If that file is missing or unreadable the row is skipped and the stack re-centres. This
+comes from the kit: `common/endcard.js` has a new `whatsapp` option (default ON). The kit also now scales the gap under
+the hero with `heroSize`, so a large one-line hero does not crowd the next line.
+
+**3. Thick glass in the opening shot (0–0.6 s, and all phone shots).** New `src/glass.js` patches the LAYL glass shader
+for the phone shots only (the studio hero shot is untouched). It gives a visible wall band around the outline, the
+inner cavity line, a heavy tinted base, a fresnel rim and a bevel highlight weighted by the light, window streaks in
+room light, slight refraction (the normal is tilted toward the edges and in the base), a sea-glass tint that grows with
+thickness, and the juice reflected in the base (cut back in §٩, because it erased the label). A new contact shadow (a dense core under the foot plus a wide soft
+penumbra) replaces the old round decal; it is kept in the opaque pass so it also shows through the glass base. The
+face and eye timing is unchanged. Before/after at 0.05, 0.3, 0.55 and the flash: `_work/glass-before-after.png`.
+
+**4. Dots wipe.** At 2x zoom, frames 221–223 showed ink specks inside three lime dots (an ink core under 9 px that reads
+as a pinhole). `common/dotswipe.js` now draws no ink core under 9 px (`CORE_MIN`). Larger cores, the kit's ring look,
+are unchanged, so ep2 is only affected where it had the same specks. Through the full-cover frames (7.60–7.70) no scene
+pixel shows: no holes and no seams.
+
+**5. Kept from the FIX pass:** the navy and mustard sock, the sharp portrait mask, the red-eye poster with «ليل: علامة
+خيالية للعرض», and everything else in §٧.
+
+**Files:** `src/main.js` (end-card copy, glass hook, contact shadow), new `src/glass.js`, `common/endcard.js`,
+`common/dotswipe.js`, `common/README.md`, this file, and the deliverables.
+
+**Deliverables after this pass (md5; superseded by §٩, the files are kept in `_work/prev3/`):**
+
+| File | md5 | Notes |
+|---|---|---|
+| `TASH-pov-product-9x16.mp4` | `d77b10b8a7130a6ac47d78a6ee58f513` | 1080×1920, 30 fps, 420 frames, 14.000 s, H.264 High + AAC LC 48 kHz stereo |
+| `TASH-pov-product-9x16-sfx.mp4` | `61c23de8e97f4f7da9de613167035ba2` | same picture, SFX-only mix |
+| `poster.png` | `7a3d6edfdb09c6a8c91e011ff57c19ca` | the red-eye moment (1.8 s), thick glass, fictional-brand chip; no end card |
+| `contact-sheet.png` | `effee970af4ed5c08ba813007e3a280e` | 4 fps; the WhatsApp row is covered by an ink bar from 11.75 s |
+| `_work/silent.mp4` | `72a95de1c3bdbff7ad50e7c70e084441` | video stream is copied bit for bit into both MP4s |
+
+**Loudness (ebur128, true peak):** FULL −14.0 LUFS, −2.1 dBTP, LRA 4.4 LU. SFX −14.0 LUFS, −2.6 dBTP, LRA 5.7 LU.
+**blackdetect:** 7.667–7.733 (the wipe's full-ink hold) and 11.30–11.60 (the end card's ink before the dots), both by
+design. **freezedetect** (n 0.003, 0.5 s): none.
+
+## ٩. مراجعة الجولة الثانية / Review round 2 (7 Dec)
+
+The owner-notes finals are kept in `_work/prev3/` (git-ignored: both MP4s, `silent.mp4`, poster, contact sheet, SCRIPT,
+caption, the round-1 `src/glass.js`, `main.js` and `cues.json`). The copy is unchanged (every string in §٣, the end card
+included), and so is the timing, so the sound was not remixed: `_work/full.wav` and `_work/sfx.wav` were re-muxed as they
+were, with the §٦ mux lines. The kit (`common/`) was not touched in this round.
+
+**Must-fix: the LAYL label was unreadable in every phone shot (a regression from §٨.3).** The label is a separate gold-foil
+decal drawn over the glass, and gold reads on cool glass (pale or dark), not on warm amber. §٨.3 piped the amber juice down
+through the whole base (with a 0.12 floor everywhere) and darkened the base with its dense tint, so the print sat on cream
+and amber and vanished: at 0.30 and 0.567 s «LAYL» and «EAU DE PARFUM · No.07» were gone and «ليل» lost its dots; at 1.8 s
+(the poster) only a ghost of «ليل» was left; at 4.17 s (4x portrait) it read as an olive smear; in the tear close-up
+(5.67 s, the longest held shot) it was low-contrast olive on amber.
+
+**Fix (only `src/glass.js`, phone shots only):**
+- The juice glow in the base now stays a short glow under the cavity floor (fall-off 0.03 instead of 0.05, no floor) and
+  dies out above the print (the glyphs span local y 0.035–0.185).
+- Over the print's height, a full-width feathered band eases the dense base tint by 45 %, so the gold sits on cool
+  sea-glass: pale in room light, dark under the flash, as the label was designed.
+- The refraction is not changed in the band, so it has no edge and no seam. A first try that cleared a rectangular window
+  behind the label left a hard-edged patch, with refracted juice showing at its top, and was dropped.
+- Everything else in the thick-glass look is unchanged: the walls, the cavity line, the rims, the heavy tinted base, the
+  foot line and the contact shadow. The studio shots (uTG = 0) are untouched.
+
+**Checked against `_work/prev2/`** at 0.30, 0.567, 1.8 (and the re-rendered poster), 4.17 and 5.67, on stills and on frames
+pulled from the final MP4: «ليل» (with both dots of the ي), «LAYL» and «EAU DE PARFUM · No.07» read in all five, at least
+as clearly as in prev2. The flash frames (1.1, 1.3), the thumb, the lean, the zoom steps and the post were checked too.
+Sheet (prev2 | round 1 | round 2): `_work/label-r2-check.png`.
+
+**Deliverables (md5):**
+
+| File | md5 | Notes |
+|---|---|---|
+| `TASH-pov-product-9x16.mp4` | `19dd7bb625ca007ebb977f0d99326075` | 1080×1920, 30 fps, 420 frames, 14.000 s, H.264 High + AAC LC 48 kHz stereo |
+| `TASH-pov-product-9x16-sfx.mp4` | `284e83e2abb50346d150e76a5e8f4863` | same picture, SFX-only mix |
+| `poster.png` | `dcb55871845d46f6e85e27c4481a19fb` | the red-eye moment (1.8 s), the label legible, fictional-brand chip; no end card |
+| `contact-sheet.png` | `c882393a21d360ad54760c350a3812dc` | 4 fps; the WhatsApp row is covered by an ink bar from 11.75 s |
+| `_work/silent.mp4` | `f67cb0df218765858125923cec3e6f59` | its video stream is copied bit for bit into both MP4s (framemd5 identical) |
+
+**Loudness (ebur128, true peak):** FULL −14.0 LUFS, −2.1 dBTP, LRA 4.4 LU. SFX −14.0 LUFS, −2.6 dBTP, LRA 5.7 LU.
+**blackdetect:** 7.667–7.733 (the wipe's full-ink hold) and 11.30–11.60 (the end card's ink before the dots), both by
+design. **freezedetect** (n 0.003, 0.5 s): none.
+
+## ١٠. اللمسة الأخيرة / Director's final pass (7 Dec, after review round 2)
+
+- **CTA pill (kit, `common/endcard.js`):** the shadda of «دزّ» touched the pill's top edge. The padding is now
+  `calc(0.3em + 10px) 0.9em calc(0.44em + 2px)` (was `0.3em 0.9em 0.44em`), the same fix as ep2's own copy. The width does not
+  change; the stack re-centres on cy. Checked at full size: lime above the shadda, nothing clipped.
+- **Fictional-brand note «ليل: علامة خيالية للعرض»** (`.fict` in `src/style.css`): 26 → 32 px and top 232 → 262, so it is
+  readable at phone size and sits clear of the safe top.
+- Re-rendered (`--workers 4`, 420 frames in 340 s) and re-muxed with the unchanged `_work/full.wav` and `_work/sfx.wav`.
+  The poster is unchanged (1.8 s, no end card). The contact-sheet ink bar is now `x=350:y=1150:w=380:h=82` from 11.75 s
+  (checked on four end-card frames: the WhatsApp row is fully covered).
+- Previous finals in `_work/prev4/`.
+
+| File | md5 |
+|---|---|
+| `TASH-pov-product-9x16.mp4` | `952a5f9cf3b626228f641ddf2945edab` |
+| `TASH-pov-product-9x16-sfx.mp4` | `592c31dc50975abd68d484c958852a9e` |
+| `poster.png` | `dcb55871845d46f6e85e27c4481a19fb` (unchanged) |
+| `contact-sheet.png` | `6d6234ef1ead50c8795ae2b5f268c9b9` |
+| `_work/silent.mp4` | `135bf962a362aaa9471822cc89c9d10c` |
+| `_work/contact-sheet-full.png` | `e0e32d2aad2dbb85766d45cace9546d7` |
+
+Loudness unchanged: FULL −14.0 LUFS / −2.1 dBTP, SFX −14.0 LUFS / −2.6 dBTP. blackdetect: 7.667–7.733 and 11.30–11.60
+(both by design). The md5 table in §٩ is superseded by this one.
+
+**Open (craft, not blocking; from review round 2):** in the close shots (3.5–7.6 s) the thick glass can read a little
+chrome-like; the inner cavity line peaks under the neck; a dark refraction blob sits under the neck in the first 0.6 s;
+the «^» chevron overlaps the PORTRAIT pill at 3.73 s.

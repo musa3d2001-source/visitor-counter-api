@@ -185,7 +185,7 @@ sceneA.style.display = w.showB ? 'none' : '';  sceneB.style.display = w.showB ? 
 | `in` | 0 | bubble and three lime dots pop in | (optional soft `pop`) |
 | `ticks` | .16 .25 .34 | each dot's bounce peak, right to left | `tick` at 2200, 2500, 2800 Hz |
 | `antic` | .44 | squash (anticipation) | |
-| `grow` / `whoosh` | .52 | dots swell into lime-rimmed ink discs (stagger .04) | `whoosh_big(d=.4)` **starting** here (its peak meets the swell) |
+| `grow` / `whoosh` | .52 | dots swell into lime-rimmed ink discs (stagger .04; no ink core under 9 px, so no pinhole on a dot's first swell frame) | `whoosh_big(d=.4)` **starting** here (its peak meets the swell) |
 | `cover` | .84 | frame fully ink | music A stops here (`until`); duck before it |
 | `cut` | .86 | `showB` flips (hidden under the cover) | |
 | `open` | .88 | **the DROP**: holes open right to left with lime rims (stagger .05, .32 s) | `impact` plus `khaleeji_trap` placed at this time |
@@ -219,13 +219,22 @@ const inEnd = end.at(t, T_END);                      // hidden before T_END; you
 | `cy` | 860 | stack centre y |
 | `heroSize` | 92 | |
 | `duration` | 2.2 | |
+| `whatsapp` | true | a «واتساب:» row as the FIRST contact row (see below); `false` leaves it out |
 
 - The handles are fixed in code (`HANDLES`), so never retype them:
   - «إنستقرام: ‎@tash.creative.kw»
   - «تيك توك: ‎@tash.creative»
 
   Each handle is a `<bdi dir=ltr>` that starts with U+200E. The Arabic label stays on the right and @ shows at the left of the handle.
-- `layout`: `{wordmark:{x,y,w,h}, top, bottom, Y:{wm, hero, sub, service, cta, ig, tt}}`. The demo stack (with `sub`) runs from y 350 to 1370. The self-check warns in the render log if the bottom passes 1500, or if anything below y 900 reaches past x 930 (the action rail).
+- **WhatsApp row** (option `whatsapp`, default ON): «واتساب: ‎<number>», above the two handles, same type as the handle rows but
+  with a Paper label (it is the main contact), the number a `<bdi dir=ltr>` starting with U+200E. The number is **never in this
+  repo** (it is public): `endcard.js` reads it at runtime with `fetch('/18-pov-series/common/contact.local.json')`
+  (git-ignored, `{"whatsapp": "…", "whatsapp_display": "#### ####"}`; only `whatsapp_display` is used, Latin digits and
+  spaces). If that file is missing, unreadable or malformed, the row is skipped silently and the stack re-centres (exported
+  `CONTACT` is then `null`). It rises one stagger before the handles (`EC.whatsapp` if set, else `handles[0] − .06` = .62).
+  Never type the number into source, captions, SCRIPT.md or logs.
+- A `heroSize` above 92 also scales the gap under the hero (a big one-line hero gets more air).
+- `layout`: `{wordmark:{x,y,w,h}, top, bottom, Y:{wm, hero, sub, service, cta, wa, ig, tt}, whatsapp}` (`Y.wa` and `whatsapp: true` only when the row is shown). The demo stack (with `sub`) runs from about y 320 to 1400 with the WhatsApp row (350 to 1370 without it). The self-check warns in the render log if the bottom passes 1500, or if anything below y 900 reaches past x 930 (the action rail).
 - Animation:
   - The wordmark's three lime dots type once, large (2.1×) at frame centre.
   - They arc into the ش as the body wipes in right to left and slams on the **snap**.
@@ -246,6 +255,7 @@ const inEnd = end.at(t, T_END);                      // hidden before T_END; you
 | sub | .50 |
 | service | .56 |
 | cta | .62 |
+| whatsapp row | .62 (computed) |
 | handles | .68 / .74 |
 | small | .74 |
 | duration | 2.2 |
