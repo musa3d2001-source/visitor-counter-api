@@ -133,11 +133,12 @@ export function makeBed() {
   hb.position.set(0, 0.75, -2.25); hb.receiveShadow = true; hb.castShadow = true; hb.name = 'headboard'; g.add(hb);
 
   // crumpled sock (front-left of the bottle): a tube along a bent path, crumpled and flattened; grey with white cuff stripes
+  // cuff (striped, open) near the bottle's left, the leg runs toward the camera, the heel bends, the foot points right
   const sockPath = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-1.55, 0, 0.95), new THREE.Vector3(-1.22, 0, 0.78), new THREE.Vector3(-0.98, 0, 0.62),
-    new THREE.Vector3(-0.86, 0, 0.42), new THREE.Vector3(-0.92, 0, 0.18), new THREE.Vector3(-1.05, 0, 0.02),
+    new THREE.Vector3(-0.86, 0, 0.26), new THREE.Vector3(-0.88, 0, 0.5), new THREE.Vector3(-0.84, 0, 0.74),
+    new THREE.Vector3(-0.7, 0, 0.9), new THREE.Vector3(-0.48, 0, 0.96), new THREE.Vector3(-0.27, 0, 0.94),
   ]);
-  const sg = new THREE.TubeGeometry(sockPath, 140, 0.13, 40, false);
+  const sg = new THREE.TubeGeometry(sockPath, 160, 0.2, 48, false);
   const SP = sg.attributes.position, SU = sg.attributes.uv, rs = rng(91), bumps = Array.from({ length: 14 }, () => [rs() * 1, rs() * 6.28, 0.25 + rs() * 0.5]);
   const sockMid = new THREE.Vector3();
   for (let i = 0; i < SP.count; i++) {
@@ -148,13 +149,13 @@ export function makeBed() {
     let rad = 1 - 0.12 * Math.exp(-Math.pow((u - 0.55) / 0.08, 2)) + 0.12 * Math.exp(-Math.pow((u - 0.62) / 0.05, 2));
     rad *= u > 0.86 ? Math.sqrt(Math.max(0.0, 1 - Math.pow((u - 0.86) / 0.14, 2))) : 1;
     let crump = 1; for (const [bu, bv, ba] of bumps) crump += 0.16 * ba * Math.exp(-Math.pow((u - bu) / 0.06, 2)) * Math.cos(v * 6.28 * 2 + bv);
-    crump += 0.07 * Math.sin(u * 70 + v * 12.6);   // knit ridges / creases
+    crump += 0.018 * Math.sin(u * 160) + 0.05 * Math.sin(u * 23 + v * 12.6) * Math.exp(-Math.pow((u - 0.3) / 0.25, 2));   // knit + a few folds
     const k = rad * crump;
     dx *= k; dy *= k; dz *= k;
-    const y = sockMid.y + dy * 0.48;               // flattened: it lies on the sheet
+    const y = sockMid.y + dy * 0.3;                // flattened: it lies on the sheet
     SP.setXYZ(i, sockMid.x + dx, y, sockMid.z + dz);
   }
-  for (let i = 0; i < SP.count; i++) { const x = SP.getX(i), z = SP.getZ(i); SP.setY(i, SP.getY(i) + sheetH(x, z) + 0.065); }
+  for (let i = 0; i < SP.count; i++) { const x = SP.getX(i), z = SP.getZ(i); SP.setY(i, SP.getY(i) + sheetH(x, z) + 0.06); }
   sg.computeVertexNormals();
   const sc = document.createElement('canvas'); sc.width = 512; sc.height = 64; const sx = sc.getContext('2d');
   sx.fillStyle = '#8F8C86'; sx.fillRect(0, 0, 512, 64);
@@ -166,9 +167,9 @@ export function makeBed() {
   const sockMat = new THREE.MeshPhysicalMaterial({ map: sockTex, normalMap: weave, normalScale: new THREE.Vector2(0.6, 0.6), roughness: 0.95, sheen: 1, sheenRoughness: 0.7, sheenColor: new THREE.Color('#dddddd'), envMapIntensity: 0.6, side: THREE.DoubleSide });
   const sock = new THREE.Mesh(sg, sockMat); sock.name = 'sock'; sock.castShadow = true; sock.receiveShadow = true; g.add(sock);
   // dark opening of the cuff
-  const cuff = new THREE.Mesh(new THREE.CircleGeometry(0.11, 32), new THREE.MeshBasicMaterial({ color: 0x1a1816 }));
+  const cuff = new THREE.Mesh(new THREE.CircleGeometry(0.18, 32), new THREE.MeshBasicMaterial({ color: 0x1a1816 }));
   const c0 = sockPath.getPointAt(0), c1 = sockPath.getPointAt(0.02);
-  cuff.position.set(c0.x, sheetH(c0.x, c0.z) + 0.07, c0.z); cuff.lookAt(c0.x * 2 - c1.x, cuff.position.y, c0.z * 2 - c1.z); cuff.scale.set(1, 0.5, 1);
+  cuff.position.set(c0.x, sheetH(c0.x, c0.z) + 0.065, c0.z - 0.004); cuff.lookAt(c0.x * 2 - c1.x, cuff.position.y, c0.z * 2 - c1.z); cuff.scale.set(1, 0.3, 1);
   g.add(cuff);
 
   // charger cable snaking across the sheet (front-right → behind-left), with a plug

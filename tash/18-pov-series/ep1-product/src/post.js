@@ -49,7 +49,7 @@ export function makeOutput(W, H) {
           mA *= smoothstep(-6.0, 10.0, side + wob * 60.0);
           float mB = ell(p, uMaskB, uMaskBRot, 0.08 + wob);
           float sharp = max(mA, mB);
-          float R = uPortrait * 26.0; vec3 acc = vec3(0.0); float ang = 0.0, rad = 1.0;
+          float R = uPortrait * 34.0; vec3 acc = vec3(0.0); float ang = 0.0, rad = 1.0;
           for (int i = 0; i < 40; i++) { acc += tap(uv + vec2(cos(ang), sin(ang)) * rad / uRes); ang += 2.39996323; rad = R * sqrt(float(i + 1) / 40.0); }
           vec3 blur = acc / 40.0;
           c = mix(blur, c, mix(1.0, sharp, clamp(uPortrait * 1.6, 0.0, 1.0)));
@@ -77,7 +77,7 @@ export function makeOutput(W, H) {
           vec2 gc = floor(gl_FragCoord.xy / 3.0) + vec2(uFrame * 7.0, uFrame * 3.0);
           vec3 cn = vec3(hash(gc + 1.3), hash(gc + 7.1), hash(gc + 3.9)) - 0.5;
           float dark = 1.0 - smoothstep(0.0, 0.7, L);
-          c += (n * 0.6 + 0.4) * 0.0 + n * uNoise * (0.4 + 0.9 * dark) + cn * uNoise * 0.9 * dark;
+          c += n * uNoise * (0.4 + 0.9 * dark) + cn * uNoise * 0.9 * dark;
         }
         c = mix(c, vec3(1.0), uFlash);
         vec2 fd = gl_FragCoord.xy + vec2(uFrame * 17.0, uFrame * 31.0);

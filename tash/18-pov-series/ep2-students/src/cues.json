@@ -430,6 +430,13 @@
    "gain": 0.35
   },
   {
+   "sfx": "click",
+   "t": 4.1,
+   "gain": 0.36,
+   "pan": -0.15,
+   "note": "cursor clicks the transitions button"
+  },
+  {
    "sfx": "whoosh_big",
    "t": 4.405,
    "align": "hit",

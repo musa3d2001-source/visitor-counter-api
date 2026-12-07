@@ -11,7 +11,7 @@ html, body { margin: 0; background: #0B0B0B; overflow: hidden; }
 #grain { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; opacity: .05; mix-blend-mode: overlay; pointer-events: none; }
 
 /* post card chrome (generic, no app branding) */
-.pc-likes { position: absolute; direction: rtl; font-family: "IBM Plex Sans Arabic"; font-weight: 600; font-size: 40px; line-height: 1; color: #F5F5E9; letter-spacing: 0; white-space: nowrap; }
+.pc-likes { position: absolute; direction: rtl; font-family: "IBM Plex Sans Arabic"; font-weight: 600; font-size: 44px; line-height: 1; color: #F5F5E9; letter-spacing: 0; white-space: nowrap; }
 
 /* end card: fictional-brand label (Arabic, never letter-spaced) */
 .fict { position: absolute; right: 72px; top: 232px; direction: rtl; font-family: "IBM Plex Sans Arabic"; font-weight: 500; font-size: 26px; line-height: 1.3;

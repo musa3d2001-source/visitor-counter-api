@@ -103,6 +103,7 @@ SFX = [
     dict(sfx='womp_womp', t=T['clip_drop'] + 0.06, args=dict(d_note=0.16, last=0.42), gain=0.6, note='sad trombone: the pleading eye'),
     # GAG 3
     dict(sfx='caption_pop', t=T['cap_transitions'][0], gain=0.35),
+    dict(sfx='click', t=4.1, gain=0.36, pan=-0.15, note='cursor clicks the transitions button'),
     dict(sfx='whoosh_big', t=(T['t_spin'][0] + T['t_spin'][1]) / 2 + 0.02, align='hit', args=dict(d=0.4), gain=0.6, note='SPIN'),
     dict(sfx='whoosh_fast', t=(T['t_flip'][0] + T['t_flip'][1]) / 2, align='hit', gain=0.5, args=dict(pan_from=0.6, pan_to=-0.6), note='FLIP'),
     dict(sfx='boing', t=T['t_flip'][1], args=dict(pitch=1.15, d=0.5), gain=0.42, note='flip settles'),
