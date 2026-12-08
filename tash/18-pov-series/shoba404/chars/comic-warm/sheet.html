@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>شعبة 404 — character sheet (comic-warm)</title>
+<link rel="stylesheet" href="/_system/tokens.css">
+<style>
+  html, body { margin: 0; background: #F5F5E9; }
+  #stage { width: 1920px; height: 1080px; position: relative; overflow: hidden; }
+  #stage svg { position: absolute; inset: 0; direction: ltr; }
+  .tag { position: absolute; transform: translateX(-50%); white-space: nowrap; direction: rtl; display: flex; align-items: baseline; gap: 14px;
+         background: #0B0B0B; color: #F5F5E9; border-radius: 16px; padding: 6px 22px 12px; font-family: "IBM Plex Sans Arabic"; }
+  .tag b { font-family: "Alexandria"; font-weight: 800; font-size: 40px; line-height: 1.15; }
+  .tag span { font-weight: 500; font-size: 19px; color: #C9CAC0; }
+  .etag { position: absolute; transform: translateX(-50%); white-space: nowrap; direction: rtl; background: #0B0B0B; color: #F5F5E9;
+          border-radius: 999px; padding: 4px 18px 7px; font: 700 21px/1.3 "IBM Plex Sans Arabic"; }
+  .etag span { font-weight: 500; color: #C9CAC0; }
+</style>
+</head><body>
+<div id="stage"></div>
+<script type="module">
+import { boot } from '/_system/motion/kit.js';
+import { povFonts } from '/18-pov-series/common/index.js';
+import { wordmarkSVG } from '/_system/brand/logo.mjs';
+import { charDefs, makeHamoud, makeAzooz, makeProf, makeBadr, laptopBack, INK, BRAND, CAST } from './chars.js';
+
+const W = 1920, H = 1080;
+const PAPER = BRAND.paper;
+let n = 0; const id = p => `sh${p}${++n}`;
+const AR = (x, y, txt, { size = 40, weight = 800, fill = INK, family = 'Alexandria', anchor = 'middle', op = 1 } = {}) =>
+  `<text x="${x}" y="${y}" direction="rtl" text-anchor="${anchor}" font-family="${family}" font-weight="${weight}" font-size="${size}" fill="${fill}"${op < 1 ? ` opacity="${op}"` : ''}>${txt}</text>`;
+const MONO = (x, y, txt, { size = 15, fill = BRAND.smoke, anchor = 'start' } = {}) =>
+  `<text x="${x}" y="${y}" direction="ltr" text-anchor="${anchor}" font-family="JetBrains Mono" font-weight="600" font-size="${size}" letter-spacing="3" fill="${fill}">${txt}</text>`;
+
+/** Comic panel: tinted card, halftone in the lower part, ink border, content clipped inside. */
+function panel(x, y, w, h, { tint, content, r = 20, dark = false, halftone = true }) {
+  const c = id('p');
+  return `<g><clipPath id="${c}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/></clipPath>` +
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${tint}"/>` +
+    `<g clip-path="url(#${c})">` +
+    (halftone ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${dark ? 'htL' : 'ht'})" mask="url(#fadeUp)"/>` : '') +
+    content + `</g></g>`;
+}
+/** Ink borders go on in one last pass, above every panel's art. */
+const borders = [];
+function border(x, y, w, h, r = 20) {
+  borders.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="none" stroke="${INK}" stroke-width="5"/>`);
+}
+const tags = [];
+function build() {
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${charDefs()}` +
+    `<pattern id="ht" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="6" cy="6" r="2.1" fill="${INK}" opacity=".13"/></pattern>` +
+    `<pattern id="htL" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="6" cy="6" r="2.1" fill="#9BDCFF" opacity=".12"/></pattern>` +
+    `<linearGradient id="fadeG" x1="0" y1="0" x2="0" y2="1"><stop offset=".35" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>` +
+    `<mask id="fadeUp" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#fadeG)"/></mask>` +
+    `<radialGradient id="glowR" cx=".5" cy="1" r=".75"><stop offset="0" stop-color="#7FD0FF" stop-opacity=".55"/><stop offset="1" stop-color="#7FD0FF" stop-opacity="0"/></radialGradient>` +
+    `<filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="11"/><feColorMatrix type="saturate" values="0"/></filter>` +
+    `</defs><rect width="${W}" height="${H}" fill="${PAPER}"/>`;
+
+  // ---- header
+  s += `<g transform="translate(44,22)">${wordmarkSVG({ width: 104, body: BRAND.ink, dot: BRAND.lime })}</g>`;
+  s += AR(W - 44, 64, 'شعبة 404 <tspan font-weight="500" font-family="IBM Plex Sans Arabic" font-size="30" fill="#5C5D57">— الشخصيات</tspan>', { size: 50, anchor: 'start' });
+  s += MONO(176, 52, 'SECTION 404 · CHARACTER SHEET · STYLE KEY: COMIC-WARM', { fill: '#6F706A' });
+  s += MONO(176, 76, 'EP.01 CONSTRUCTIVE NOTES · ORIGINAL CAST · v1', { fill: BRAND.smoke, size: 13 });
+
+  // ---- top row: the four, waist-up, neutral (RTL: Hamoud first, on the right)
+  const pw = 446, ph = 516, gap = 20, top = 102;
+  const x0 = (W - (4 * pw + 3 * gap)) / 2;
+  const row = [
+    { k: 'hamoud', make: makeHamoud, tint: '#D9E4E6', o: {} },
+    { k: 'azooz', make: makeAzooz, tint: '#F2DFC2', o: {} },
+    { k: 'prof', make: makeProf, tint: '#E8D6CB', o: {} },
+    { k: 'badr', make: makeBadr, tint: '#E3E7C9', o: {} },
+  ];
+  row.forEach((c, i) => {
+    const x = x0 + (3 - i) * (pw + gap), cx = x + pw / 2;
+    const sc = .77, baseY = top + ph + 34;
+    const art = c.make({ ...c.o, x: cx, y: baseY, scale: sc });
+    s += panel(x, top, pw, ph, { tint: c.tint, content: art }); border(x, top, pw, ph);
+    tags.push(`<div class="tag" style="left:${cx}px;top:${top + ph - 74}px"><b>${CAST[c.k].name}</b><span>${CAST[c.k].role}</span></div>`);
+  });
+
+  // ---- bottom row: expression strip (7 cells, RTL)
+  const ch = 404, ctop = top + ph + 22, cg = 14, cw = (W - 88 - 6 * cg) / 7;
+  const bust = (make, o, cx, headY, sc) => make({ ...o, x: cx, y: headY, scale: sc });
+  const cells = [
+    { who: 'حمود', what: 'مرهق', tint: '#3C4A6C', dark: true,   // stickers sit high on the lid so the label pill never covers them
+      art: (cx, y) => `<ellipse cx="${cx}" cy="${y + ch - 40}" rx="${cw * .9}" ry="${ch * .75}" fill="url(#glowR)"/>` +
+        bust(makeHamoud, { expr: 'exhausted' }, cx, y + 196 + 425 * .82, .82) +
+        laptopBack({ x: cx, y: y + ch + 6, w: 290, h: 118, sc: 1, stickers: { s404: [-.21, -.74, .78], palm: [.27, -.75, .7], cup: null } }) },
+    { who: 'حمود', what: 'رفّة عين', tint: '#D7DCD2',
+      art: (cx, y) => bust(makeHamoud, { expr: 'twitch' }, cx, y + 192 + 425 * .86, .86) },
+    { who: 'عزوز', what: 'رشفة واثقة', tint: '#F3DCB8',
+      art: (cx, y) => bust(makeAzooz, { expr: 'smugSip', pose: 'sip' }, cx - 14, y + 168 + 452 * .7, .7) },
+    { who: 'عزوز', what: 'يتكلم ببراءة', tint: '#F6E6C9',
+      art: (cx, y) => bust(makeAzooz, { expr: 'innocent', pose: 'none' }, cx, y + 186 + 452 * .8, .8) },
+    { who: 'عزوز', what: 'ولا تتحسس؟', tint: '#EBD3AC',   // EP01 last line: «عادي أقولك ملاحظاتي ولا تتحسس؟»
+      art: (cx, y) => bust(makeAzooz, { expr: 'smugAsk', pose: 'none' }, cx, y + 186 + 452 * .8, .8) },
+    { who: 'الدكتور', what: 'ابتسامة غامضة', tint: '#E6D2C4',
+      art: (cx, y) => bust(makeProf, { expr: 'ambiguous', pen: false }, cx, y + 190 + 420 * .84, .84) },
+    { who: 'بدر', what: 'عندي سؤال!', tint: '#E5EAC2',   // same head size as the other busts; raised hand fits the tile
+      art: (cx, y) => bust(makeBadr, { expr: 'eager', pose: 'handUp' }, cx + 30, y + 196 + 456 * .74, .74) },
+  ];
+  cells.forEach((c, i) => {
+    const x = 44 + (6 - i) * (cw + cg), cx = x + cw / 2;
+    s += panel(x, ctop, cw, ch, { tint: c.tint, dark: c.dark, content: c.art(cx, ctop), r: 18 }); border(x, ctop, cw, ch, 18);
+    tags.push(`<div class="etag" style="left:${cx}px;top:${ctop + ch - 54}px">${c.who} · <span>${c.what}</span></div>`);
+  });
+
+  s += `<g>${borders.join('')}</g>`;
+  s += `<rect width="${W}" height="${H}" filter="url(#paper)" opacity=".07" style="mix-blend-mode:multiply"/>`;
+  return s + `</svg>`;
+}
+
+await povFonts();
+document.getElementById('stage').innerHTML = build() + tags.join('');
+boot({ width: W, height: H, duration: 1, seek: () => {} });
+</script>
+</body></html>

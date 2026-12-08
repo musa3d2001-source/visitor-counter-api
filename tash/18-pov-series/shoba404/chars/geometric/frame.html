@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ar"><head><meta charset="utf-8">
+<title>شعبة 404 — الملاحظات البنّاءة (frame)</title>
+<link rel="stylesheet" href="/_system/tokens.css">
+<style>
+  html, body { margin: 0; background: #0B0B0B; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #F5F5E9; }
+  #scene { position: absolute; inset: 0; width: 1080px; height: 1920px; display: block; }
+  #logo { position: absolute; left: 56px; top: 222px; line-height: 0; }
+  #sub { position: absolute; left: 50%; transform: translateX(-50%); direction: rtl; white-space: nowrap;
+    font-family: var(--f-text-ar); font-weight: 700; font-size: 64px; line-height: 1.25; color: #FFFFFF;
+    background: rgba(11, 11, 11, .9); border-radius: 26px; padding: 16px 44px 22px; }
+</style>
+</head><body><div id="stage"><svg id="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920"></svg><div id="logo"></div><div id="sub"></div></div>
+<script type="module">
+import { boot, clamp } from '/_system/motion/kit.js';
+import { povFonts } from '/18-pov-series/common/index.js';
+import { wordmarkSVG } from '/_system/brand/logo.mjs';
+import { makeHamoud, makeAzooz, mixExpr, resolve, CAST, PAL, SKIN, rr, circ, ell, cap, laptopBack } from './cast.js';
+
+await povFonts();
+const W = 1080, H = 1920;
+const scene = document.getElementById('scene');
+
+// ---------------------------------------------------------------- set: university café at night (static layers)
+const TABLE_Y = 1236, TABLE_FRONT = 1590;
+function setBack() {
+  let s = rr(0, 0, W, H, 0, PAL.paper);
+  // night window behind Azooz — the dark panel keeps his white ghutra readable. Its right edge stops at Azooz's
+  // dishdasha edge, so Hamoud's ink hoodie never sits on the ink panel (his silhouette reads on white / paper).
+  s += rr(-60, 340, 584, 1000, 44, PAL.ink);
+  s += rr(40, 1000, 120, 260, 0, '#1C1C1A') + rr(170, 940, 96, 320, 0, '#171716') + rr(276, 1040, 150, 220, 0, '#1C1C1A') + rr(436, 970, 80, 290, 0, '#171716');
+  [[66, 1030], [96, 1070], [194, 980], [222, 1030], [194, 1080], [310, 1080], [362, 1120], [460, 1010]].forEach(([x, y], i) =>
+    (s += rr(x, y, 14, 14, 3, i === 5 ? PAL.lime : PAL.smoke, ` opacity="${i === 5 ? 0.9 : 0.45}"`)));
+  s += circ(420, 448, 34, PAL.paper, ' opacity="0.9"') + circ(436, 438, 30, PAL.ink);      // a thin moon
+  s += rr(274, 340, 14, 1000, 0, '#1E1E1C');                                                  // mullion
+  // menu board on the paper wall, above Hamoud
+  s += rr(716, 344, 310, 220, 30, PAL.ink);
+  [[0, 190], [1, 136], [2, 164], [3, 108]].forEach(([i, w]) => (s += rr(986 - w, 384 + i * 42, w, 16, 8, PAL.paper, ` opacity="${0.85 - i * 0.14}"`)));
+  s += rr(750, 386, 44, 50, 10, PAL.smoke) + rr(754, 376, 36, 10, 5, PAL.paper);                 // tiny cup icon
+  // pendant lamp, in the gap between window and board
+  s += cap(626, -10, 626, 312, 6, PAL.ink) + `<path d="M558,392 A68,68 0 0 1 694,392 Z" fill="${PAL.ink}"/>` + rr(614, 388, 24, 16, 8, PAL.paper);
+  return s;
+}
+function setFront() {
+  // floor, table pedestal, then the table top seen from slightly above with a stepped near band
+  let s = rr(0, TABLE_FRONT, W, H, 0, PAL.char) + rr(470, TABLE_FRONT, 140, 400, 0, PAL.ink) + rr(380, 1880, 320, 60, 30, PAL.ink);
+  s += rr(-40, TABLE_Y, W + 80, TABLE_FRONT - TABLE_Y, 0, PAL.smoke) + rr(-40, TABLE_Y, W + 80, 12, 6, PAL.smokeLight, ' opacity="0.8"');
+  s += rr(-40, TABLE_FRONT - 14, W + 80, 54, 0, PAL.smokeDeep);
+  // table-number tent: 404
+  s += `<path d="M398,1336 L418,1262 L482,1262 L502,1336 Z" fill="${PAL.paper}"/>` + `<text x="450" y="1314" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="32" fill="${PAL.ink}">404</text>`;
+  // Azooz's phone, face down
+  s += `<g transform="rotate(-14 190 1350)">${rr(130, 1316, 120, 62, 16, PAL.ink)}${circ(226, 1332, 6, PAL.smokeDeep)}</g>`;
+  return s;
+}
+
+// ---------------------------------------------------------------- characters
+// world placement of each bust (origin = waist centre), shared scale
+// both busts sit a little left so Hamoud's face and the laptop stay clear of the IG icon column (x ≥ 940)
+const AZ = { x: 270, y: 1322, s: 1.05, lean: -3 };
+const HM = { x: 772, y: 1346, s: 1.05, lean: 2 };
+const LAP = { x: HM.x - 36, w: 370, h: 270 };   // the key prop: base right edge = x + w/2 + 14 ≤ 935
+const place = (p, svg) => `<g transform="translate(${p.x} ${p.y}) rotate(${p.lean}) scale(${p.s})">${svg}</g>`;
+
+// ---------------------------------------------------------------- subtitle + logo
+document.getElementById('logo').innerHTML = wordmarkSVG({ width: 120, body: PAL.ink, dot: PAL.lime });
+const sub = document.getElementById('sub');
+sub.textContent = 'اسمي كاتبه غلط';
+sub.style.top = '1404px';   // pill = 118 px tall → bottom 1522, above the ~1540 caption line
+
+// ---------------------------------------------------------------- timeline (this still = t 0; ?play previews a loop)
+// Azooz talks (mouth flaps), Hamoud listens with laptop light on his face, one slow blink at 1.3 s.
+const back = setBack(), front = setFront();
+function seek(t) {
+  const flap = 0.1 + 0.32 * Math.abs(Math.cos(t * 13));
+  const az = resolve(CAST.azooz.expr.notes); az.m.open = flap;
+  const hBlink = clamp(1 - Math.abs(t - 1.3) / 0.1);
+  scene.innerHTML = back +
+    place(AZ, makeAzooz(az, { pose: 'talk', id: 'az' })) +
+    place(HM, makeHamoud('listen', { id: 'hm', blink: hBlink })) +
+    front +
+    `<g transform="translate(${LAP.x} ${TABLE_Y + 136})">${laptopBack(0, 0, { w: LAP.w, h: LAP.h, color: '#D6D5C9', light: 0.95 })}</g>`;
+}
+boot({ width: W, height: H, duration: 2, seek });
+</script></body></html>

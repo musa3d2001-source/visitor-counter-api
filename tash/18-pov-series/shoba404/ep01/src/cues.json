@@ -1,0 +1,683 @@
+{
+ "title": "شعبة 404 · EP01 «الملاحظات البنّاءة»",
+ "duration": 12.4,
+ "fps": 30,
+ "shots": [
+  {
+   "id": "A",
+   "set": "hamoud",
+   "t": [
+    0.0,
+    3.0
+   ]
+  },
+  {
+   "id": "B",
+   "set": "azooz",
+   "t": [
+    3.0,
+    7.0
+   ]
+  },
+  {
+   "id": "C",
+   "set": "hamoud",
+   "t": [
+    7.0,
+    9.0
+   ]
+  },
+  {
+   "id": "D",
+   "set": "azooz",
+   "t": [
+    9.0,
+    12.0
+   ]
+  },
+  {
+   "id": "K",
+   "set": "black",
+   "t": [
+    12.0,
+    12.4
+   ]
+  }
+ ],
+ "T": {
+  "exhale": 0.1,
+  "blinkA": [
+   0.26,
+   0.66
+  ],
+  "sitUp": [
+   0.52,
+   1.08
+  ],
+  "handsOut": [
+   1.1,
+   1.42
+  ],
+  "turn": [
+   1.44,
+   2.22
+  ],
+  "lift": 10,
+  "land": 2.22,
+  "hope": [
+   2.22,
+   2.62
+  ],
+  "glowOff": [
+   1.5,
+   2.15
+  ],
+  "sipOut": [
+   3.3,
+   3.62
+  ],
+  "slurp": 3.02,
+  "glance": [
+   3.13,
+   3.58
+  ],
+  "clink": 3.5,
+  "blinkB": [
+   4.7,
+   4.82
+  ],
+  "critic": [
+   4.94,
+   5.34
+  ],
+  "push": [
+   7.0,
+   9.0
+  ],
+  "pushK0": 1.6,
+  "pushK": 2.05,
+  "pushIn": 0.2,
+  "fgPar": 2.4,
+  "bgPar": 0.7,
+  "fgDrop": 540,
+  "twitch": [
+   8.4,
+   8.74
+  ],
+  "tick": 8.41,
+  "blinkD": [
+   11.56,
+   11.7
+  ],
+  "brows": [
+   10.8,
+   11.3
+  ],
+  "tightD": 1.1,
+  "black": 12.0
+ },
+ "pop": 0.08,
+ "lines": [
+  {
+   "id": "l1",
+   "who": "hamoud",
+   "tag": "حمود",
+   "text": "شباب خلصت المشروع",
+   "sub": [
+    0.86,
+    3.0
+   ],
+   "flap": [
+    1.0,
+    2.28
+   ],
+   "energy": 0.55,
+   "syl": "sh:i ^baab:aa | kha:a last:a. | il:i. ^mash:a. roo3:uu.",
+   "syls": [
+    {
+     "t0": 1.0,
+     "t1": 1.131,
+     "open": 0.198,
+     "width": 1.08,
+     "smile": 0.12,
+     "lab": false,
+     "gap": false,
+     "snd": "sh"
+    },
+    {
+     "t0": 1.131,
+     "t1": 1.32,
+     "open": 0.493,
+     "width": 1.05,
+     "smile": 0.02,
+     "lab": true,
+     "gap": true,
+     "snd": "baab"
+    },
+    {
+     "t0": 1.379,
+     "t1": 1.509,
+     "open": 0.307,
+     "width": 1.0,
+     "smile": 0.0,
+     "lab": false,
+     "gap": false,
+     "snd": "kha"
+    },
+    {
+     "t0": 1.509,
+     "t1": 1.673,
+     "open": 0.33,
+     "width": 1.0,
+     "smile": 0.0,
+     "lab": false,
+     "gap": true,
+     "snd": "last"
+    },
+    {
+     "t0": 1.731,
+     "t1": 1.895,
+     "open": 0.205,
+     "width": 1.08,
+     "smile": 0.12,
+     "lab": false,
+     "gap": false,
+     "snd": "il"
+    },
+    {
+     "t0": 1.895,
+     "t1": 2.058,
+     "open": 0.375,
+     "width": 1.0,
+     "smile": 0.0,
+     "lab": true,
+     "gap": false,
+     "snd": "mash"
+    },
+    {
+     "t0": 2.058,
+     "t1": 2.28,
+     "open": 0.257,
+     "width": 0.72,
+     "smile": -0.06,
+     "lab": false,
+     "gap": false,
+     "snd": "roo3"
+    }
+   ],
+   "readable": {
+    "words": 3,
+    "need_s": 1.45,
+    "full_s": 2.06
+   }
+  },
+  {
+   "id": "l2",
+   "who": "azooz",
+   "tag": "عزوز",
+   "text": "اسمي كاتبه غلط",
+   "sub": [
+    3.42,
+    5.0
+   ],
+   "flap": [
+    3.58,
+    4.62
+   ],
+   "energy": 0.95,
+   "syl": "is:i. ^mi:i | kaa:aa ti:i ^ba:a | gha:a lat:a.",
+   "syls": [
+    {
+     "t0": 3.58,
+     "t1": 3.727,
+     "open": 0.308,
+     "width": 1.08,
+     "smile": 0.12,
+     "lab": false,
+     "gap": false,
+     "snd": "is"
+    },
+    {
+     "t0": 3.727,
+     "t1": 3.844,
+     "open": 0.331,
+     "width": 1.08,
+     "smile": 0.12,
+     "lab": true,
+     "gap": true,
+     "snd": "mi"
+    },
+    {
+     "t0": 3.897,
+     "t1": 4.068,
+     "open": 0.825,
+     "width": 1.05,
+     "smile": 0.02,
+     "lab": false,
+     "gap": false,
+     "snd": "kaa"
+    },
+    {
+     "t0": 4.068,
+     "t1": 4.185,
+     "open": 0.376,
+     "width": 1.08,
+     "smile": 0.12,
+     "lab": false,
+     "gap": false,
+     "snd": "ti"
+    },
+    {
+     "t0": 4.185,
+     "t1": 4.303,
+     "open": 0.55,
+     "width": 1.0,
+     "smile": 0.0,
+     "lab": true,
+     "gap": true,
+     "snd": "ba"
+    },
+    {
+     "t0": 4.356,
+     "t1": 4.473,
+     "open": 0.589,
+     "width": 1.0,
+     "smile": 0.0,
+     "lab": false,
+     "gap": false,
+     "snd": "gha"
+    },
+    {
+     "t0": 4.473,
+     "t1": 4.62,
+     "open": 0.628,
+     "width": 1.0,
+     "smile": 0.0,
+     "lab": false,
+     "gap": false,
+     "snd": "lat"
+    }
+   ],
+   "readable": {
+    "words": 3,
+    "need_s": 1.45,
+    "full_s": 1.5
+   }
+  },
+  {
+   "id": "l3",
+   "who": "azooz",
+   "tag": "عزوز",
+   "text": "والألوان أحس مو متناسقة",
+   "sub": [
+    5.0,
+    7.0
+   ],
+   "cont": true,
+   "flap": [
+    5.16,
+    6.56
+   ],
+   "energy": 0.9,
+   "syl": "^wil:i. al:a. ^waan:aa. | a:a his:i. | ^moo:uu | ^mit:i. naa:aa sga:a",
+   "syls": [
+    {
+     "t0": 5.16,
+     "t1": 5.295,
+     "open": 0.313,
+     "width": 1.08,
+     "smile": 0.12,
+     "lab": true,
+     "gap": false,
+     "snd": "wil"
+    },
+    {
+     "t0": 5.295,
+     "t1": 5.43,
+     "open": 0.577,
+     "width": 1.0,
+     "smile": 0.0,
+     "lab": false,
+     "gap": false,
+     "snd": "al"
+    },
+    {
+     "t0": 5.43,
+     "t1": 5.614,
+     "open": 0.832,
+     "width": 1.05,
+     "smile": 0.02,
+     "lab": true,
+     "gap": true,
+     "snd": "waan"
+    },
+    {
+     "t0": 5.663,
+     "t1": 5.771,
+     "open": 0.521,
+     "width": 1.0,
+     "smile": 0.0,
+     "lab": false,
+     "gap": false,
+     "snd": "a"
+    },
+    {
+     "t0": 5.771,
+     "t1": 5.906,
+     "open": 0.324,
+     "width": 1.08,
+     "smile": 0.12,
+     "lab": false,
+     "gap": true,
+     "snd": "his"
+    },
+    {
+     "t0": 5.955,
+     "t1": 6.111,
+     "open": 0.48,
+     "width": 0.72,
+     "smile": -0.06,
+     "lab": true,
+     "gap": true,
+     "snd": "moo"
+    },
+    {
+     "t0": 6.16,
+     "t1": 6.295,
+     "open": 0.292,
+     "width": 1.08,
+     "smile": 0.12,
+     "lab": true,
+     "gap": false,
+     "snd": "mit"
+    },
+    {
+     "t0": 6.295,
+     "t1": 6.452,
+     "open": 0.731,
+     "width": 1.05,
+     "smile": 0.02,
+     "lab": false,
+     "gap": false,
+     "snd": "naa"
+    },
+    {
+     "t0": 6.452,
+     "t1": 6.56,
+     "open": 0.577,
+     "width": 1.0,
+     "smile": 0.0,
+     "lab": false,
+     "gap": false,
+     "snd": "sga"
+    }
+   ],
+   "readable": {
+    "words": 4,
+    "need_s": 1.8,
+    "full_s": 2.0
+   }
+  },
+  {
+   "id": "l4",
+   "who": "azooz",
+   "tag": "عزوز",
+   "text": "عادي أقولك ملاحظاتي ولا تتحسس؟",
+   "br": 3,
+   "sub": [
+    9.06,
+    12.0
+   ],
+   "flap": [
+    9.2,
+    11.36
+   ],
+   "energy": 1.0,
+   "syl": "3aa:aa di:i | a:a goo:uu lik:i. | ^mu:u laa:aa ha:a daa:aa ti:i | ^wil:i. la:a | tit:i. has:a. sas:a.",
+   "syls": [
+    {
+     "t0": 9.2,
+     "t1": 9.358,
+     "open": 0.812,
+     "width": 1.05,
+     "smile": 0.02,
+     "lab": false,
+     "gap": false,
+     "snd": "3aa"
+    },
+    {
+     "t0": 9.358,
+     "t1": 9.467,
+     "open": 0.372,
+     "width": 1.08,
+     "smile": 0.12,
+     "lab": false,
+     "gap": true,
+     "snd": "di"
+    },
+    {
+     "t0": 9.516,
+     "t1": 9.624,
+     "open": 0.682,
+     "width": 1.0,
+     "smile": 0.0,
+     "lab": false,
+     "gap": false,
+     "snd": "a"
+    },
+    {
+     "t0": 9.624,
+     "t1": 9.782,
+     "open": 0.467,
+     "width": 0.72,
+     "smile": -0.06,
+     "lab": false,
+     "gap": false,
+     "snd": "goo"
+    },
+    {
+     "t0": 9.782,
+     "t1": 9.918,
+     "open": 0.36,
+     "width": 1.08,
+     "smile": 0.12,
+     "lab": false,
+     "gap": true,
+     "snd": "lik"
+    },
+    {
+     "t0": 9.967,
+     "t1": 10.076,
+     "open": 0.448,
+     "width": 0.8,
+     "smile": -0.04,
+     "lab": true,
+     "gap": false,
+     "snd": "mu"
+    },
+    {
+     "t0": 10.076,
+     "t1": 10.234,
+     "open": 0.756,
+     "width": 1.05,
+     "smile": 0.02,
+     "lab": false,
+     "gap": false,
+     "snd": "laa"
+    },
+    {
+     "t0": 10.234,
+     "t1": 10.343,
+     "open": 0.599,
+     "width": 1.0,
+     "smile": 0.0,
+     "lab": false,
+     "gap": false,
+     "snd": "ha"
+    },
+    {
+     "t0": 10.343,
+     "t1": 10.5,
+     "open": 0.868,
+     "width": 1.05,
+     "smile": 0.02,
+     "lab": false,
+     "gap": false,
+     "snd": "daa"
+    },
+    {
+     "t0": 10.5,
+     "t1": 10.609,
+     "open": 0.396,
+     "width": 1.08,
+     "smile": 0.12,
+     "lab": false,
+     "gap": true,
+     "snd": "ti"
+    },
+    {
+     "t0": 10.658,
+     "t1": 10.794,
+     "open": 0.336,
+     "width": 1.08,
+     "smile": 0.12,
+     "lab": true,
+     "gap": false,
+     "snd": "wil"
+    },
+    {
+     "t0": 10.794,
+     "t1": 10.903,
+     "open": 0.62,
+     "width": 1.0,
+     "smile": 0.0,
+     "lab": false,
+     "gap": true,
+     "snd": "la"
+    },
+    {
+     "t0": 10.952,
+     "t1": 11.088,
+     "open": 0.384,
+     "width": 1.08,
+     "smile": 0.12,
+     "lab": false,
+     "gap": false,
+     "snd": "tit"
+    },
+    {
+     "t0": 11.088,
+     "t1": 11.224,
+     "open": 0.558,
+     "width": 1.0,
+     "smile": 0.0,
+     "lab": false,
+     "gap": false,
+     "snd": "has"
+    },
+    {
+     "t0": 11.224,
+     "t1": 11.36,
+     "open": 0.82,
+     "width": 1.0,
+     "smile": 0.0,
+     "lab": false,
+     "gap": false,
+     "snd": "sas"
+    }
+   ],
+   "readable": {
+    "words": 5,
+    "need_s": 2.15,
+    "full_s": 2.86
+   }
+  }
+ ],
+ "caption": "كل قروب فيه واحد جذي 🤣",
+ "sound": {
+  "target_lufs": -15.4,
+  "ceiling_dbtp": -2.4,
+  "murmur": [
+   {
+    "t": 0.0,
+    "until": 7.0,
+    "from": 0.0,
+    "gain": 1.0,
+    "fade_in": 0.004,
+    "fade_out": 0.012
+   },
+   {
+    "t": 9.0,
+    "until": 12.0,
+    "from": 9.0,
+    "gain": 1.0,
+    "fade_in": 0.012,
+    "fade_out": 0.012
+   }
+  ],
+  "murmur_lufs": -37.0,
+  "custom": [
+   {
+    "name": "exhale",
+    "t": 0.1,
+    "gain_db": -4.5,
+    "drive": 2.5,
+    "args": {
+     "d": 0.95
+    }
+   },
+   {
+    "name": "scrape",
+    "t": 1.5,
+    "gain_db": -17.0,
+    "args": {
+     "d": 0.6800000000000003
+    }
+   },
+   {
+    "name": "slurp",
+    "t": 3.02,
+    "gain_db": -4.0,
+    "drive": 2.0,
+    "args": {
+     "d": 0.4
+    }
+   },
+   {
+    "name": "clinks",
+    "t": 3.5,
+    "gain_db": -9.0,
+    "args": {}
+   }
+  ],
+  "sfx": [
+   {
+    "sfx": "click",
+    "t": 2.22,
+    "gain": 0.55,
+    "args": {
+     "bright": 0.75,
+     "seed_": 71
+    }
+   },
+   {
+    "sfx": "thud",
+    "t": 2.224,
+    "gain": 0.1,
+    "args": {
+     "d": 0.25,
+     "seed_": 72
+    }
+   },
+   {
+    "sfx": "tick",
+    "t": 8.41,
+    "gain": 0.025,
+    "args": {
+     "freq": 2600,
+     "d": 0.03
+    }
+   }
+  ]
+ }
+}

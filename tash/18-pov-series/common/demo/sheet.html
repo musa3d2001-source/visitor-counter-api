@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ar"><head><meta charset="utf-8"><title>POV eyes — expression sheet</title>
+<link rel="stylesheet" href="/_system/tokens.css">
+<style>
+  html, body { margin: 0; background: #0B0B0B; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #1A1A18; }
+  .card { position: absolute; width: 336px; height: 352px; border-radius: 28px; background: #F5F5E9; overflow: hidden; }
+  .card.ink { background: #C6FF00; }
+  .lab { position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; font: 600 24px "JetBrains Mono", monospace;
+    letter-spacing: .2em; text-transform: uppercase; color: #0B0B0B; direction: ltr; }
+  .head { position: absolute; left: 36px; top: 30px; font: 600 22px "JetBrains Mono", monospace; letter-spacing: .24em; color: #8E9088; direction: ltr; }
+</style></head>
+<body><div id="stage"><div class="head" id="head">TASH / POV SERIES — EYES · 14 EXPRESSIONS + BLINK</div></div>
+<script type="module">
+import { boot } from '/_system/motion/kit.js';
+import { makeEyes, EXPRESSION_NAMES, pose } from '../eyes.js';
+const stage = document.getElementById('stage');
+const STATES = new URLSearchParams(location.search).has('states');
+const STATE_LIST = [
+  ['look left', { look: { x: -1, y: 0 } }], ['look right', { look: { x: 1, y: 0 } }], ['look up', { look: { x: 0, y: -1 } }],
+  ['look down', { look: { x: 0, y: 1 } }], ['cross 1', { cross: 1 }], ['blink .5', { blink: 0.5 }],
+  ['tear .15', { expr: 'sad', tear: 0.15 }], ['tear .55', { expr: 'sad', tear: 0.55 }], ['tear .9', { expr: 'sad', tear: 0.9 }],
+  ['squash +.3', { squash: 0.3 }], ['squash -.3', { squash: -0.3 }], ['wink {r:1}', { expr: 'happy', wink: { r: 1 } }],
+  ['cool flip', { expr: 'cool', flip: true, look: { x: 0.6, y: 0 } }], ['dark: wink', { expr: 'wink', dark: true }], ['dark: pain', { expr: 'pain', dark: true }],
+];
+const list = STATES ? STATE_LIST.map(x => x[0]) : [...EXPRESSION_NAMES, 'neutral+blink'];
+const items = [];
+if (STATES) document.getElementById('head').textContent = 'TASH / POV SERIES — EYES · STATES';
+list.forEach((name, i) => {
+  const col = i % 3, row = Math.floor(i / 3);
+  const x = 18 + col * 352, y = 84 + row * 366;
+  const card = document.createElement('div'); card.className = 'card'; card.style.left = x + 'px'; card.style.top = y + 'px';
+  stage.appendChild(card);
+  const st0 = STATES ? STATE_LIST[i][1] : {};
+  if (st0.dark) card.style.background = '#1A1A18';
+  const eyes = makeEyes({ size: 150, onDark: !!st0.dark });
+  card.appendChild(eyes.el); eyes.place(168, 186);
+  const lab = document.createElement('div'); lab.className = 'lab'; lab.textContent = name; card.appendChild(lab);
+  if (st0.dark) lab.style.color = '#8E9088';
+  items.push({ name, eyes, st0 });
+});
+function seek(t) {
+  const q = new URLSearchParams(location.search);
+  for (const it of items) {
+    if (STATES) { const { dark, flip, ...st } = it.st0; it.eyes.set({ ...st, expr: pose(st.expr || 'neutral', { flip: !!flip }) }); continue; }
+    const st = { expr: pose(it.name.split('+')[0]) };
+    if (it.name.endsWith('+blink')) st.blink = 1;
+    if (it.name === 'sad') st.tear = 0.62;
+    if (it.name === 'dizzy') st.spin = 40;
+    if (it.name === 'cool') st.look = { x: -0.5, y: 0 };
+    if (it.name === 'meh') st.look = { x: 0.7, y: 0 };
+    if (q.has('blink')) st.blink = parseFloat(q.get('blink'));
+    it.eyes.set(st);
+  }
+}
+boot({ duration: 1, seek });
+</script></body></html>

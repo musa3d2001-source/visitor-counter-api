@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>شعبة 404 · EP01 «الملاحظات البنّاءة» — frame (comic-warm)</title>
+<link rel="stylesheet" href="/_system/tokens.css">
+<style>
+  html, body { margin: 0; background: #0B0B0B; }
+  #stage { width: 1080px; height: 1920px; position: relative; overflow: hidden; }
+  #stage > svg { position: absolute; inset: 0; direction: ltr; }
+  #logo { position: absolute; left: 56px; top: 226px; }
+  /* subtitle: white on a dark rounded box, kept inside the IG safe zone (y 250–1550) and clear of the right-edge buttons */
+  .sub { position: absolute; transform: translateX(-50%); direction: rtl; white-space: nowrap;
+         background: rgba(11, 11, 11, .9); color: #fff; border-radius: 28px; padding: 10px 44px 22px;
+         font: 700 66px/1.3 "IBM Plex Sans Arabic"; box-shadow: 0 8px 0 rgba(42, 30, 24, .35); }
+  .who { position: absolute; transform: translateX(-50%); direction: rtl; white-space: nowrap; font: 700 26px/1 "IBM Plex Sans Arabic";
+         color: #0B0B0B; background: #F5F5E9; border-radius: 999px; padding: 8px 18px 11px; border: 3px solid #0B0B0B; }
+</style>
+</head><body>
+<div id="stage"></div>
+<script type="module">
+import { boot } from '/_system/motion/kit.js';
+import { povFonts } from '/18-pov-series/common/index.js';
+import { wordmarkSVG } from '/_system/brand/logo.mjs';
+import { charDefs, makeHamoud, makeAzooz, laptopBack, exprFor, BRAND } from './chars.js';
+import { sceneDefs, wall, archWindow, pendant, menuBoard, booth, table, can, paperBall, phone, stickyNotes, talkLines } from './scene.js';
+
+const W = 1080, H = 1920;
+// Shot: EP01 «الملاحظات البنّاءة», beat 2 — Azooz: «اسمي كاتبه غلط». Hamoud starts to freeze, side-eyeing him.
+const SHOT = {
+  line: 'اسمي كاتبه غلط', speaker: 'عزوز',
+  azooz: { x: 292, y: 1442, scale: 1.32, lean: 3, pose: 'talk', expr: { ...exprFor('azooz', 'innocent'), look: [.7, .32], mouth: { open: .72, smile: .3, width: 1, skew: .1, shape: 'std', teeth: 1 }, tilt: 5 } },
+  hamoud: { x: 766, y: 1452, scale: 1.32, lean: -2, expr: 'sideEyeTired' },   // face + ear stay left of x 940
+  laptop: { x: 760, y: 1384, w: 372, h: 250 },   // right corner stays left of the IG icon column (x < 960)
+  tableTop: 1362,
+  // origin = Azooz's jaw line at mouth height (his open mouth is at x≈310–347, y≈951): strokes sit on his own ghutra, toward Hamoud
+  talk: { x: 458, y: 952, angle: -10, r0: 18, r1: 60, w: 6 },
+};
+
+function build() {
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${charDefs()}${sceneDefs()}</defs>`;
+  // ---- set (back to front)
+  s += wall(W, H);
+  s += archWindow({ x: 552, y: 300, w: 470, h: 900 });
+  s += menuBoard({ x: 44, y: 384, w: 236, h: 196 });
+  s += pendant({ x: 404, y: 200, w: 140 }) + pendant({ x: 896, y: 240, w: 120 });
+  s += booth(W, 1078, SHOT.tableTop + 20);
+  // ---- cast
+  s += makeAzooz({ ...SHOT.azooz, only: 'back' });
+  s += makeHamoud(SHOT.hamoud);
+  // "talking" strokes radiate from Azooz's mouth corner (the speaker) toward Hamoud
+  s += talkLines(SHOT.talk);
+  // ---- table + props
+  s += table(W, H, SHOT.tableTop);
+  s += `<ellipse cx="${SHOT.laptop.x}" cy="${SHOT.laptop.y + 12}" rx="212" ry="20" fill="#3A1E0E" opacity=".28"/>`;
+  s += laptopBack(SHOT.laptop);
+  s += makeAzooz({ ...SHOT.azooz, only: 'front' });
+  s += can({ x: 872, y: 1468, sc: .9, rot: 4 });   // inside the safe band: x < 940, above y 1540
+  s += stickyNotes({ x: 880, y: 1700, rot: -10 });
+  s += paperBall({ x: 600, y: 1720, r: 34, rot: 12 }) + paperBall({ x: 690, y: 1770, r: 26, rot: -30 });
+  s += phone({ x: 150, y: 1720, rot: -14 });
+  // ---- finish: vignette + paper grain
+  s += `<rect width="${W}" height="${H}" fill="url(#cs-vig)"/>`;
+  s += `<rect width="${W}" height="${H}" filter="url(#cs-grain)" opacity=".07" style="mix-blend-mode:multiply"/>`;
+  return s + `</svg>`;
+}
+
+await povFonts();
+document.getElementById('stage').innerHTML = build() +
+  `<div id="logo">${wordmarkSVG({ width: 120, body: BRAND.paper, dot: BRAND.lime })}</div>` +
+  `<div class="sub" style="left:500px;top:1412px">${SHOT.line}</div>`;
+boot({ width: W, height: H, duration: 1, seek: () => {} });
+</script>
+</body></html>

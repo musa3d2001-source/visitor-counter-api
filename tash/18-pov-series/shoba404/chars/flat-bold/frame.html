@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>شعبة 404 — ح١ «الملاحظات البنّاءة» — frame (flat-bold)</title>
+<link rel="stylesheet" href="/_system/tokens.css">
+<style>
+  html, body { margin: 0; background: #0B0B0B; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #EDE5D2; }
+  #art { position: absolute; left: 0; top: 0; }
+  #logo { position: absolute; left: 60px; top: 226px; display: flex; align-items: center; gap: 18px; direction: ltr; }
+  #logo .tag { font: 600 26px/1 "IBM Plex Sans Arabic", sans-serif; color: #0B0B0B; direction: rtl; padding: 8px 16px 10px; border: 3px solid #0B0B0B; border-radius: 30px; background: #F5F5E9; }
+  /* subtitle: white on ink, inside the IG safe zone (y 250–1550), clear of the right-edge UI */
+  #sub { position: absolute; left: 480px; top: 1356px; transform: translateX(-50%); direction: rtl; text-align: center; }
+  #sub .who { display: inline-block; font: 700 28px/1 "IBM Plex Sans Arabic", sans-serif; color: #0B0B0B; background: #C6FF00; padding: 8px 18px 11px; border-radius: 22px; margin-bottom: -6px; position: relative; z-index: 1; transform: translateX(-40px) rotate(-3deg); }
+  #sub .line { font: 700 64px/1.25 "IBM Plex Sans Arabic", sans-serif; color: #FFFFFF; background: rgba(11, 11, 11, .9); padding: 16px 40px 24px; border-radius: 28px; white-space: nowrap; }
+</style>
+</head><body>
+<div id="stage">
+  <svg id="art" style="direction:ltr" xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+  <div id="logo"></div>
+  <div id="sub"><div class="who">عزوز</div><div class="line">اسمي كاتبه غلط</div></div>
+</div>
+<script type="module">
+  import { boot } from '/_system/motion/kit.js';
+  import { povFonts } from '/18-pov-series/common/index.js';
+  import { wordmarkSVG } from '/_system/brand/logo.mjs';
+  import { makeHamoud, makeAzooz, laptopBack, PAL } from './chars.js';
+
+  await povFonts();
+  document.getElementById('logo').innerHTML = wordmarkSVG({ width: 120, body: PAL.ink, dot: PAL.lime }) + '<span class="tag">شعبة 404</span>';
+
+  // ------------------------------------------------------------------ the café (background: no ink outlines, lower contrast)
+  function cafe() {
+    let s = '';
+    s += `<rect width="1080" height="1920" fill="#EDE5D2"/>`;
+    // arched window behind عزوز, campus outside
+    s += `<path d="M 40 1080 L 40 560 Q 40 400 210 400 L 350 400 Q 520 400 520 560 L 520 1080 Z" fill="#CFE4E6"/>` +
+      `<path d="M 40 900 L 130 850 L 130 770 L 230 770 L 230 830 L 330 830 L 330 730 L 440 730 L 440 870 L 520 840 L 520 1080 L 40 1080 Z" fill="#B7D1D4"/>` +
+      `<path d="M 90 1080 L 300 420 L 370 420 L 160 1080 Z M 200 1080 L 410 460 L 440 480 L 240 1080 Z" fill="#FFFFFF" opacity=".45"/>` +
+      `<path d="M 40 1080 L 40 560 Q 40 400 210 400 L 350 400 Q 520 400 520 560 L 520 1080" fill="none" stroke="#B69E7E" stroke-width="18"/>` +
+      `<path d="M 280 408 L 280 1080 M 44 720 L 516 720" stroke="#B69E7E" stroke-width="10"/>`;
+    // sage tiles behind حمود (keeps his dark hair readable)
+    s += `<rect x="590" y="520" width="520" height="560" fill="#D2DCCD"/>` +
+      Array.from({ length: 9 }, (_, i) => `<path d="M 590 ${560 + i * 60} L 1080 ${560 + i * 60}" stroke="#C2CEBD" stroke-width="4"/>`).join('') +
+      Array.from({ length: 9 }, (_, i) => `<path d="M ${640 + i * 60} 520 L ${640 + i * 60} 1080" stroke="#C2CEBD" stroke-width="4"/>`).join('');
+    // small paper menu up on the wall — item names only, never prices (Spanish latte: the unofficial national drink)
+    s += `<g transform="translate(656 292)"><rect x="0" y="0" width="276" height="206" rx="14" fill="#B69E7E"/><rect x="10" y="10" width="256" height="186" rx="8" fill="#FBF8EE"/>` +
+      `<text x="138" y="58" direction="rtl" text-anchor="middle" font-family="Alexandria" font-weight="800" font-size="32" fill="#0B0B0B">المنيو</text>` +
+      `<path d="M 48 76 L 228 76" stroke="#D8CBB2" stroke-width="3" stroke-linecap="round"/>` +
+      ['سبانش لاتيه', 'آيس لاتيه', 'كرك'].map((a, i) =>
+        `<text x="138" y="${114 + i * 34}" direction="rtl" text-anchor="middle" font-family="IBM Plex Sans Arabic" font-weight="500" font-size="25" fill="#3A3B36">${a}</text>`).join('') +
+      `</g>`;
+    // one pendant lamp between them
+    s += `<path d="M 556 0 L 556 300" stroke="#3A3A35" stroke-width="5"/>` +
+      `<path d="M 492 372 Q 496 300 556 300 Q 616 300 620 372 Z" fill="#2E2F2B"/><ellipse cx="556" cy="372" rx="64" ry="12" fill="#FFE9A8"/>`;
+    // plant peeking in on the far right
+    s += `<path d="M 1000 1080 L 1010 960 L 1090 960 L 1100 1080 Z" fill="#C98E5E"/>` +
+      `<path d="M 1050 960 C 1010 900 990 860 990 800 C 1030 830 1045 880 1050 960 C 1050 880 1060 820 1100 770 L 1100 960 Z" fill="#6E9A6A"/>`;
+    // wainscot
+    s += `<rect x="0" y="1080" width="1080" height="260" fill="#D8C8A8"/><rect x="0" y="1080" width="1080" height="10" fill="#C4B08C"/>`;
+    return s;
+  }
+
+  // ------------------------------------------------------------------ the table and what is on it
+  function chair(x, col) {
+    return `<path d="M ${x - 250} 1340 L ${x - 236} 1010 Q ${x - 232} 960 ${x - 180} 960 L ${x + 180} 960 Q ${x + 232} 960 ${x + 236} 1010 L ${x + 250} 1340 Z" fill="${col}" stroke="${PAL.ink}" stroke-width="7" stroke-linejoin="round"/>` +
+      `<path d="M ${x - 200} 1000 L ${x + 200} 1000" stroke="#000" stroke-opacity=".12" stroke-width="14" stroke-linecap="round"/>`;
+  }
+  function table() {
+    let s = '';
+    s += `<rect x="0" y="1300" width="1080" height="620" fill="#4A3F36"/>`;                               // floor / shade under the table
+    s += `<path d="M -20 1296 L 1100 1296 L 1100 1640 L -20 1640 Z" fill="#E2BE91" stroke="${PAL.ink}" stroke-width="8"/>`; // table top
+    s += `<path d="M -20 1640 L 1100 1640 L 1100 1700 L -20 1700 Z" fill="#B98A5A" stroke="${PAL.ink}" stroke-width="8"/>`;  // front edge
+    s += `<path d="M 40 1330 L 1040 1330" stroke="#FFFFFF" stroke-opacity=".35" stroke-width="10" stroke-linecap="round"/>`;
+    s += `<path d="M 120 1460 Q 400 1440 700 1470 M 300 1560 Q 600 1540 980 1570" stroke="#C9A170" stroke-width="5" fill="none"/>`;
+    // coffee ring where Azooz's cup was
+    s += `<ellipse cx="150" cy="1600" rx="52" ry="16" fill="none" stroke="#B48756" stroke-width="5"/>`;
+    // Azooz's phone (face down) — and Hamoud's printed draft with red marks (yes, it was printed)
+    s += `<g transform="translate(120 1392) rotate(-12)"><rect x="-56" y="-28" width="112" height="56" rx="12" fill="#232323" stroke="${PAL.ink}" stroke-width="6"/><circle cx="-34" cy="-10" r="7" fill="#555"/></g>`;
+    s += `<g transform="translate(822 1500) rotate(7)"><rect x="-80" y="-60" width="160" height="120" rx="6" fill="#FFFFFF" stroke="${PAL.ink}" stroke-width="6"/>` +
+      `<path d="M -56 -30 L 40 -30 M -56 -6 L 56 -6 M -56 18 L 20 18" stroke="#B8BAB2" stroke-width="7" stroke-linecap="round"/>` +
+      `<path d="M 30 10 Q 50 -20 64 10" stroke="#E0453A" stroke-width="5" fill="none" stroke-linecap="round"/></g>`;
+    return s;
+  }
+
+  // ------------------------------------------------------------------ the moment: عزوز «اسمي كاتبه غلط»
+  const hamoudExpr = { base: 'exhausted', eye: { top: 0.44, bot: 0.04 }, look: { dx: -0.85, dy: 0.05, screen: true },
+    brow: { rot: 10, dy: 4, l: { dy: 0 } }, mouth: { shape: 'line', w: 46, curve: -1, cl: 2, cr: 3 }, fx: { bags: 1, glow: 0.5, night: 0 }, tilt: -2 };
+  const azoozExpr = { base: 'notes', look: { dx: 0.8, dy: 0.25 } };
+
+  function render() {
+    let s = cafe();
+    // two-shot: حمود + laptop sit left of the IG icon column (x < 940); عزوز's pointing hand keeps clear air to حمود
+    // (AZ 267 + pointRot 61 → ~24–29 px of background between hand/finger outline and حمود's hoodie; sleeve ~26 px)
+    const AZ = 267, HM = 752, CS = 0.95;
+    s += chair(AZ, '#7E9C8F') + chair(HM, '#7E9C8F');
+    s += makeAzooz(azoozExpr, { x: AZ, y: 1318, s: CS, lean: -3, pose: 'point', pointRot: 61 });
+    s += makeHamoud(hamoudExpr, { x: HM, y: 1322, s: CS, lean: 2, pose: 'laptop' });
+    s += table();
+    // the laptop (lid toward camera) with its screen light spilling up
+    s += `<ellipse cx="${HM - 8}" cy="1092" rx="190" ry="22" fill="${PAL.glow}" opacity=".55"/>`;
+    s += laptopBack(HM - 8, 1352, 8, { w: 380, h: 252 });
+    return s;
+  }
+
+  const art = document.getElementById('art');
+  art.innerHTML = render();
+  boot({ width: 1080, height: 1920, duration: 1, seek: () => {} });
+</script>
+</body></html>

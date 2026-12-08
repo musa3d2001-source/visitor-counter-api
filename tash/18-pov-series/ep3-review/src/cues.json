@@ -1,0 +1,762 @@
+{
+ "duration": 14.95,
+ "fps": 30,
+ "copy": {
+  "hook": "سوّيتي المشروع كله بروحج…\nوالحين التقييم السرّي",
+  "portal": "بوابة الطالب",
+  "title": "تقييم الزميلات",
+  "secret_pill": "سرّي",
+  "secret_note": "إجاباتك سرّية ولن يطّلع عليها أحد",
+  "field_label": "مساهمة الزميلة في المشروع:",
+  "progress": [
+   "١ من ٢",
+   "٢ من ٢"
+  ],
+  "names": [
+   "دانة",
+   "شهد"
+  ],
+  "initials": [
+   "د",
+   "ش"
+  ],
+  "honest": [
+   "ولا شي. كانت بلندن طول الكورس ✈️",
+   "مسحت الملف كله الساعة ٤ الفجر 🗑️"
+  ],
+  "sweet": [
+   "حبيبتي ما قصّرت ❤️",
+   "فديتها 😍"
+  ],
+  "send": "إرسال",
+  "sent": "تم الإرسال",
+  "clock": "١١:٤٨",
+  "call_title": "قروب المشروع",
+  "call_timer0": [
+   47,
+   12
+  ],
+  "banner": "أنتِ تشاركين شاشتك",
+  "my_tile": "شاشتك",
+  "course": "مقرر ٢١٠ · المشروع النهائي",
+  "deadline": "يُغلق التقييم ١١:٥٩ م",
+  "next": "التالي",
+  "kb_rows": [
+   "ض ص ث ق ف غ ع ه خ ح ج",
+   "ش س ي ب ل ا ت ن م ك ط",
+   "ئ ء ؤ ر لا ى ة و ز ظ د"
+  ],
+  "kb_space": "مسافة",
+  "say": [
+   "ترى كنت بباريس مو لندن 🙄",
+   "ترى مسحته ٣:٥٩ مو ٤ 🙂"
+  ]
+ },
+ "T": {
+  "hook": [
+   0.0,
+   5.06
+  ],
+  "type1": [
+   0.3,
+   1.0
+  ],
+  "del1": [
+   3.0,
+   3.4
+  ],
+  "type2": [
+   3.46,
+   3.86
+  ],
+  "next_tap": 4.86,
+  "swipe": [
+   5.06,
+   5.38
+  ],
+  "type3": [
+   5.42,
+   6.08
+  ],
+  "del3": [
+   7.7,
+   7.9
+  ],
+  "shake": [
+   7.7,
+   7.92
+  ],
+  "type4": [
+   7.96,
+   8.1
+  ],
+  "kb_down": [
+   8.15,
+   8.4
+  ],
+  "tap": 8.65,
+  "sent": 8.73,
+  "reveal": [
+   9.45,
+   10.2
+  ],
+  "banner": 9.91,
+  "say1": 11.25,
+  "say2": 12.85,
+  "mark_in": [
+   5.06,
+   5.36
+  ],
+  "poster": 2.4
+ },
+ "sfx": [
+  {
+   "sfx": "click",
+   "t": 0.323,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 100
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 0.368,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 102
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 0.413,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 104
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 0.458,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 106
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 0.503,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 108
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 0.548,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 110
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 0.594,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 112
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 0.639,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 114
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 0.684,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 116
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 0.729,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 118
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 0.774,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 120
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 0.819,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 122
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 0.865,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 124
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 0.91,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 126
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 0.955,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 128
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 1.0,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 130
+   }
+  },
+  {
+   "sfx": "tick",
+   "t": 3.0,
+   "gain": 0.16,
+   "pan": 0.0
+  },
+  {
+   "sfx": "tick",
+   "t": 3.08,
+   "gain": 0.16,
+   "pan": 0.0
+  },
+  {
+   "sfx": "tick",
+   "t": 3.16,
+   "gain": 0.16,
+   "pan": 0.0
+  },
+  {
+   "sfx": "tick",
+   "t": 3.24,
+   "gain": 0.16,
+   "pan": 0.0
+  },
+  {
+   "sfx": "tick",
+   "t": 3.32,
+   "gain": 0.16,
+   "pan": 0.0
+  },
+  {
+   "sfx": "tick",
+   "t": 3.4,
+   "gain": 0.16,
+   "pan": 0.0
+  },
+  {
+   "sfx": "click",
+   "t": 3.485,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 160
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 3.535,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 162
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 3.585,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 164
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 3.635,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 166
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 3.685,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 168
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 3.735,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 170
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 3.785,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 172
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 3.835,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 174
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 4.86,
+   "gain": 0.45,
+   "args": {
+    "bright": 1.0,
+    "seed_": 402
+   }
+  },
+  {
+   "sfx": "whoosh_fast",
+   "t": 5.18,
+   "gain": 0.45,
+   "align": "hit",
+   "args": {
+    "pan_from": -0.4,
+    "pan_to": 0.4
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 5.441,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 200
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 5.484,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 202
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 5.526,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 204
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 5.569,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 206
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 5.612,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 208
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 5.654,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 210
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 5.697,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 212
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 5.739,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 214
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 5.782,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 216
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 5.825,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 218
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 5.867,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 220
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 5.91,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 222
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 5.952,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 224
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 5.995,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 226
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 6.037,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 228
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 6.08,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 230
+   }
+  },
+  {
+   "sfx": "tick",
+   "t": 7.7,
+   "gain": 0.22,
+   "pan": 0.0
+  },
+  {
+   "sfx": "tick",
+   "t": 7.733,
+   "gain": 0.22,
+   "pan": 0.0
+  },
+  {
+   "sfx": "tick",
+   "t": 7.767,
+   "gain": 0.22,
+   "pan": 0.0
+  },
+  {
+   "sfx": "tick",
+   "t": 7.8,
+   "gain": 0.22,
+   "pan": 0.0
+  },
+  {
+   "sfx": "tick",
+   "t": 7.833,
+   "gain": 0.22,
+   "pan": 0.0
+  },
+  {
+   "sfx": "tick",
+   "t": 7.867,
+   "gain": 0.22,
+   "pan": 0.0
+  },
+  {
+   "sfx": "tick",
+   "t": 7.9,
+   "gain": 0.22,
+   "pan": 0.0
+  },
+  {
+   "sfx": "thud",
+   "t": 7.72,
+   "gain": 0.35
+  },
+  {
+   "sfx": "click",
+   "t": 7.978,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 260
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 7.995,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 261
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 8.012,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 262
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 8.03,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 263
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 8.047,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 264
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 8.065,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 265
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 8.082,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 266
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 8.1,
+   "gain": 0.2,
+   "pan": 0.0,
+   "args": {
+    "bright": 0.8,
+    "seed_": 267
+   }
+  },
+  {
+   "sfx": "whoosh_fast",
+   "t": 8.27,
+   "gain": 0.18,
+   "align": "hit",
+   "args": {
+    "d": 0.22,
+    "pan_from": 0.0,
+    "pan_to": 0.0
+   }
+  },
+  {
+   "sfx": "click",
+   "t": 8.65,
+   "gain": 0.55,
+   "args": {
+    "bright": 1.0,
+    "seed_": 401
+   }
+  },
+  {
+   "sfx": "ting",
+   "t": 8.73,
+   "gain": 0.3
+  },
+  {
+   "sfx": "whoosh_big",
+   "t": 9.77,
+   "gain": 0.55,
+   "align": "hit",
+   "args": {
+    "d": 0.55,
+    "pan_from": 0.0,
+    "pan_to": 0.0
+   }
+  },
+  {
+   "sfx": "thud",
+   "t": 9.91,
+   "gain": 0.55
+  },
+  {
+   "sfx": "pop",
+   "t": 11.25,
+   "gain": 0.26
+  },
+  {
+   "sfx": "pop",
+   "t": 12.85,
+   "gain": 0.3
+  }
+ ],
+ "music": [
+  {
+   "name": "silly_groove",
+   "args": {
+    "bpm": 120,
+    "bars": 5,
+    "key": "F"
+   },
+   "t": 0.0,
+   "until": 9.45,
+   "gain": 0.55,
+   "fade_out": 0.02
+  }
+ ],
+ "ducks": []
+}
