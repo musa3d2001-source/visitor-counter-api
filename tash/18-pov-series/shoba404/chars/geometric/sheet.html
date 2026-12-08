@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ar"><head><meta charset="utf-8">
+<title>شعبة 404 — cast sheet (geometric)</title>
+<link rel="stylesheet" href="/_system/tokens.css">
+<style>
+  html, body { margin: 0; background: #0B0B0B; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #0B0B0B; color: #F5F5E9; }
+  .abs { position: absolute; }
+  .tile { position: absolute; border-radius: 28px; overflow: hidden; }
+  .tile svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .label { position: absolute; direction: rtl; display: flex; align-items: baseline; gap: 14px; white-space: nowrap; }
+  .name { font-family: var(--f-display-ar); font-weight: 800; font-size: 44px; line-height: 1; color: #F5F5E9; }
+  .role { font-family: var(--f-text-ar); font-weight: 500; font-size: 21px; line-height: 1.2; color: #8E9088; }
+  /* chips: solid tile-coloured backing + full-strength text, so a label never sits faintly on art (lime tile included) */
+  .swatch { position: absolute; top: 16px; left: 18px; padding: 5px 7px 4px; border-radius: 8px; font-family: var(--f-mono); font-size: 13px; letter-spacing: .18em; font-weight: 700; text-transform: uppercase; direction: ltr; }
+  .elabel { position: absolute; direction: rtl; text-align: center; font-family: var(--f-text-ar); font-size: 23px; font-weight: 600; line-height: 1.2; }
+  .elabel b { font-family: var(--f-display-ar); font-weight: 700; color: #8E9088; margin-left: 6px; }
+  .num { position: absolute; top: 10px; left: 10px; padding: 4px 7px 3px; border-radius: 8px; font-family: var(--f-mono); font-size: 13px; letter-spacing: .14em; font-weight: 700; direction: ltr; }
+  .num.right { left: auto; right: 10px; }
+</style>
+</head><body><div id="stage"></div>
+<script type="module">
+import { boot } from '/_system/motion/kit.js';
+import { povFonts } from '/18-pov-series/common/index.js';
+import { wordmarkSVG } from '/_system/brand/logo.mjs';
+import { CAST, PAL, SKIN } from './cast.js';
+
+await povFonts();
+const stage = document.getElementById('stage');
+const W = 1920, H = 1080, M = 60;
+const el = (tag, cls, css = {}, html = '') => { const e = document.createElement(tag); if (cls) e.className = cls; Object.assign(e.style, css); e.innerHTML = html; return e; };
+const svgFrame = (vb, inner) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(' ')}" preserveAspectRatio="xMidYMax slice">${inner}</svg>`;
+// label-chip text colour per tile colour (high contrast on lime / paper / ink)
+const chipInk = c => (c === PAL.lime ? '#1E1E1B' : c === PAL.paper ? '#4A4B45' : '#A3A49C');
+const chip = (cls, tile, text) => el('div', cls, { background: tile, color: chipInk(tile) }, text);
+
+// ---------------------------------------------------------------- header
+stage.appendChild(el('div', 'abs', { right: M + 'px', top: '30px', direction: 'rtl', fontFamily: 'var(--f-display-ar)', fontWeight: 800, fontSize: '48px', lineHeight: 1 },
+  'شعبة 404 <span style="color:#8E9088;font-weight:600;font-size:34px">· الشخصيات</span>'));
+stage.appendChild(el('div', 'abs mono', { left: (M + 160) + 'px', top: '46px', fontSize: '14px', color: '#8E9088' }, 'SHOBA 404 · CAST SHEET · GEOMETRIC v1'));
+stage.appendChild(el('div', 'abs', { left: M + 'px', top: '26px' }, wordmarkSVG({ width: 120, body: PAL.paper, dot: PAL.lime })));
+// palette chips (the system: 4 brand swatches + 1 skin family)
+const chips = [PAL.ink, PAL.paper, PAL.smoke, PAL.lime, SKIN.light, SKIN.base, SKIN.shade, SKIN.deep];
+chips.forEach((c, i) => stage.appendChild(el('div', 'abs', { left: (800 + i * 40 + (i > 3 ? 24 : 0)) + 'px', top: '40px', width: '28px', height: '28px', borderRadius: '14px', background: c, boxShadow: c === PAL.ink ? 'inset 0 0 0 2px #2C2C29' : 'none' })));
+
+// ---------------------------------------------------------------- top row: the four, neutral, waist-up
+const order = ['hamoud', 'azooz', 'prof', 'badr'];            // right → left (Arabic reading order)
+const swatchName = { hamoud: 'PAPER', azooz: 'INK', prof: 'INK', badr: 'LIME' };
+const TW = (W - 2 * M - 3 * 24) / 4, TH = 440, TY = 108;
+order.forEach((k, i) => {
+  const c = CAST[k], x = W - M - (i + 1) * TW - i * 24;
+  const t = el('div', 'tile', { left: x + 'px', top: TY + 'px', width: TW + 'px', height: TH + 'px', background: c.tile, color: c.ink,
+    boxShadow: c.tile === PAL.char ? 'inset 0 0 0 2px #2C2C29' : 'none' });
+  const [bx, by, bw, bh] = c.box;
+  // fit the bust: bottom-anchored, a little left of centre so the name sits top-right
+  const sc = 0.56, vbW = TW / sc, vbH = TH / sc;
+  const vb = [-vbW / 2, -vbH - 40, vbW, vbH];
+  t.innerHTML = svgFrame(vb, c.make('neutral', { id: k + 'N' }));
+  t.appendChild(chip('swatch', c.tile, c.build));
+  stage.appendChild(t);
+  const lab = el('div', 'label', { right: (W - x - TW + 4) + 'px', top: (TY + TH + 16) + 'px' });
+  lab.appendChild(el('span', 'name', {}, c.name)); lab.appendChild(el('span', 'role', {}, c.role));
+  stage.appendChild(lab);
+});
+
+// ---------------------------------------------------------------- bottom row: expression strip
+const strip = [
+  { k: 'hamoud', e: 'exhausted', pose: 'laptop', label: 'منهك', vb: [-200, -700, 400, 600], bg: '#55574F' },
+  { k: 'hamoud', e: 'deadStare', label: 'نظرة ميتة', vb: [-170, -690, 340, 500] },
+  { k: 'hamoud', e: 'twitch', label: 'رفّة عين', vb: [-170, -690, 340, 500] },
+  { k: 'azooz', e: 'sip', pose: 'sip', label: 'رشفة واثقة', vb: [-190, -760, 380, 560] },
+  { k: 'azooz', e: 'innocent', pose: 'talk', label: 'ملاحظة بريئة', vb: [-190, -760, 380, 560] },
+  { k: 'prof', e: 'ambiguous', label: 'ابتسامة غامضة', vb: [-180, -690, 360, 520] },
+  // wider crop so the whole head (both ears) fits beside the raised finger; index chip moves to the top-right, off the finger
+  { k: 'badr', e: 'handUp', pose: 'handUp', label: 'عندي سؤال', vb: [-288, -932, 472, 708], numRight: true },
+];
+const EG = 20, EW = (W - 2 * M - 6 * EG) / 7, EY = 636, EH = 360;
+strip.forEach((s, i) => {
+  const c = CAST[s.k], x = W - M - (i + 1) * EW - i * EG;
+  const t = el('div', 'tile', { left: x + 'px', top: EY + 'px', width: EW + 'px', height: EH + 'px', background: c.tile, color: c.ink,
+    boxShadow: c.tile === PAL.char ? 'inset 0 0 0 2px #2C2C29' : 'none' });
+  // keep the crop's aspect = tile aspect (fit width, anchor bottom)
+  const [vx, vy, vw, vh] = s.vb, vh2 = vw * EH / EW;
+  const bg = s.bg ? `<rect x="${vx - 50}" y="${vy - 400}" width="${vw + 100}" height="${vh2 + 800}" fill="${s.bg}"/>` : '';
+  t.innerHTML = svgFrame([vx, vy + vh - vh2, vw, vh2], bg + c.make(s.e, { pose: s.pose || 'neutral', id: s.k + i }));
+  t.appendChild(chip(s.numRight ? 'num right' : 'num', s.bg || c.tile, String(i + 1).padStart(2, '0')));
+  stage.appendChild(t);
+  stage.appendChild(el('div', 'elabel', { left: x + 'px', top: (EY + EH + 14) + 'px', width: EW + 'px' }, `<b>${c.name}</b>${s.label}`));
+});
+
+boot({ width: W, height: H, duration: 1, seek: () => {} });
+</script></body></html>

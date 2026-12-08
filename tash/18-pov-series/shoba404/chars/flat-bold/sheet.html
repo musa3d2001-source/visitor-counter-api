@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>شعبة 404 — cast sheet (flat-bold)</title>
+<link rel="stylesheet" href="/_system/tokens.css">
+<style>
+  html, body { margin: 0; background: #F5F5E9; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #F5F5E9; }
+  #art { position: absolute; left: 0; top: 0; }
+  .lbl { position: absolute; transform: translate(-50%, 0); text-align: center; direction: rtl; white-space: nowrap; }
+  .name { font: 800 44px/1 "Alexandria", sans-serif; color: #F5F5E9; background: #0B0B0B; padding: 10px 30px 14px; border-radius: 40px; }
+  .role { font: 500 25px/1.2 "IBM Plex Sans Arabic", sans-serif; color: #5E605A; }
+  .xname { font: 700 27px/1.15 "IBM Plex Sans Arabic", sans-serif; color: #0B0B0B; }
+  .xwho { font: 500 20px/1.2 "IBM Plex Sans Arabic", sans-serif; color: #8E9088; }
+  .title { position: absolute; right: 44px; top: 22px; font: 800 46px/1 "Alexandria", sans-serif; color: #0B0B0B; direction: rtl; }
+  .title small { font: 600 24px/1 "IBM Plex Sans Arabic", sans-serif; color: #8E9088; margin-right: 14px; }
+  .meta { position: absolute; left: 172px; top: 40px; font: 600 16px/1 "JetBrains Mono", monospace; letter-spacing: .22em; color: #8E9088; direction: ltr; }
+  .logo { position: absolute; left: 44px; top: 26px; }
+  .sect { position: absolute; right: 44px; top: 650px; font: 700 24px/1 "IBM Plex Sans Arabic", sans-serif; color: #0B0B0B; direction: rtl; display: flex; align-items: center; gap: 12px; }
+  .sect i { width: 16px; height: 16px; border-radius: 50%; background: #C6FF00; outline: 3px solid #0B0B0B; display: inline-block; }
+</style>
+</head><body>
+<div id="stage"><svg id="art" xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080"></svg></div>
+<script type="module">
+  import { boot } from '/_system/motion/kit.js';
+  import { povFonts } from '/18-pov-series/common/index.js';
+  import { wordmarkSVG } from '/_system/brand/logo.mjs';
+  import { makeHamoud, makeAzooz, makeDoctor, makeBadr, laptopBack, PAL } from './chars.js';
+
+  await povFonts();
+  const stage = document.getElementById('stage'), art = document.getElementById('art');
+  const label = (x, y, html, cls = '') => { const d = document.createElement('div'); d.className = 'lbl ' + cls; d.style.left = x + 'px'; d.style.top = y + 'px'; d.innerHTML = html; stage.appendChild(d); return d; };
+
+  let cid = 0;
+  /** Outlined sticker card with a hard ink drop-shadow; content is clipped to the card. */
+  function card(cx, y, w, h, fill, content, { r = 30, shadow = 9, line = 5 } = {}) {
+    const x = cx - w / 2, id = 'card' + (++cid);
+    return `<rect x="${x + shadow}" y="${y + shadow}" width="${w}" height="${h}" rx="${r}" fill="${PAL.ink}"/>` +
+      `<clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/></clipPath>` +
+      `<g clip-path="url(#${id})"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>${content}</g>` +
+      `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="none" stroke="${PAL.ink}" stroke-width="${line}"/>`;
+  }
+  const dotsBg = (cx, y, w, h, col, step = 34) => { let s = ''; for (let yy = y + 18; yy < y + h; yy += step) for (let xx = cx - w / 2 + 18 + ((yy / step) % 2 ? step / 2 : 0); xx < cx + w / 2; xx += step) s += `<circle cx="${xx}" cy="${yy}" r="3" fill="${col}"/>`; return s; };
+
+  let svg = '';
+  // ---------------- top row: the cast, waist-up (CY: waist line, so the tallest head — حمود's cowlick, the doctor's
+  // ghutra crown — clears the tile top by ~20 px)
+  const S = 0.56, LINE = 11, TOP = 94, H = 456, W = 420, CY = TOP + H + 34;
+  const cast = [
+    { x: 1680, make: makeHamoud, opts: {}, bg: '#DCE4EC', dot: '#C7D2DD', name: 'حمود', role: 'يسوّي كل شي… ومحد يدري' },
+    { x: 1200, make: makeAzooz, opts: {}, bg: '#F1E7D5', dot: '#E4D6BE', name: 'عزوز', role: 'ما سوّى شي… بس عنده ملاحظات' },
+    { x: 720, make: makeDoctor, opts: { pose: 'down' }, bg: '#E7E2D9', dot: '#D8D1C4', name: 'الدكتور', role: 'يمزح؟ ولا يهدد؟ محد يدري' },
+    { x: 240, make: makeBadr, opts: {}, bg: '#F6E2BE', dot: '#ECD09F', name: 'بدر', role: '«دكتور، نسيت تعطينا واجب!»' },
+  ];
+  for (const c of cast) {
+    const ch = c.make('neutral', { x: c.x, y: CY, s: S, line: LINE, ...c.opts });
+    svg += card(c.x, TOP, W, H, c.bg, dotsBg(c.x, TOP, W, H, c.dot) + ch);
+    label(c.x, TOP + H - 30, c.name, 'name');
+    label(c.x, TOP + H + 44, c.role, 'role');
+  }
+
+  // ---------------- bottom row: expression strip
+  const XS = 0.5, XT = 692, XH = 300, XW = 248;
+  const xcx = i => 1752 - 264 * i;
+  const strip = [
+    { who: 'حمود', what: 'منهك (نور الشاشة)', bg: '#1C2533', dot: '#26324A',
+      art: (cx) => makeHamoud('exhausted', { x: cx, y: XT + 418, s: XS, line: LINE, pose: 'laptop' }) +
+        `<ellipse cx="${cx}" cy="${XT + 262}" rx="140" ry="26" fill="${PAL.glow}" opacity=".5"/>` +
+        laptopBack(cx, XT + 330, LINE * XS * 1.1, { w: 236, h: 64, sticker: false }) },
+    { who: 'حمود', what: 'نظرة ميتة', bg: '#D9DAD2', dot: '#CBCCC3',
+      art: (cx) => makeHamoud('dead', { x: cx, y: XT + 425, s: XS, line: LINE }) },
+    { who: 'حمود', what: 'رفّة عين', bg: '#EFD6C2', dot: '#E5C4AA',
+      art: (cx) => makeHamoud('twitch', { x: cx, y: XT + 425, s: XS, line: LINE }) },
+    { who: 'عزوز', what: 'رشفة واثقة', bg: '#F1E7D5', dot: '#E4D6BE',
+      art: (cx) => makeAzooz('sip', { x: cx, y: XT + 425, s: XS, line: LINE, pose: 'sip' }) },
+    { who: 'عزوز', what: 'يتكلم ببراءة', bg: '#F1E7D5', dot: '#E4D6BE',
+      art: (cx) => makeAzooz('innocent', { x: cx, y: XT + 392, s: XS * 0.92, line: LINE, pose: 'talk', cup: false }) },
+    { who: 'الدكتور', what: 'ابتسامة غامضة', bg: '#E7E2D9', dot: '#D8D1C4',
+      art: (cx) => makeDoctor('ambiguous', { x: cx, y: XT + 430, s: XS, line: LINE }) },
+    { who: 'بدر', what: 'يرفع يده', bg: '#F6E2BE', dot: '#ECD09F',
+      art: (cx) => makeBadr('eager', { x: cx - 12, y: XT + 400, s: XS * 0.88, line: LINE, pose: 'raise' }) },
+  ];
+  strip.forEach((e, i) => {
+    const cx = xcx(i);
+    svg += card(cx, XT, XW, XH, e.bg, dotsBg(cx, XT, XW, XH, e.dot, 30) + e.art(cx), { r: 24, shadow: 7, line: 4.5 });
+    label(cx, XT + XH + 16, e.what, 'xname');
+    label(cx, XT + XH + 50, e.who, 'xwho');
+  });
+  art.innerHTML = svg;
+
+  // ---------------- header
+  const t = document.createElement('div'); t.className = 'title'; t.innerHTML = 'شعبة 404<small>الشخصيات</small>'; stage.appendChild(t);
+  const m = document.createElement('div'); m.className = 'meta'; m.textContent = 'SHOBA 404 · CAST SHEET · STYLE FLAT-BOLD'; stage.appendChild(m);
+  const lg = document.createElement('div'); lg.className = 'logo'; lg.innerHTML = wordmarkSVG({ width: 110, body: PAL.ink, dot: PAL.lime }); stage.appendChild(lg);
+  const sc = document.createElement('div'); sc.className = 'sect'; sc.innerHTML = '<i></i>التعابير'; stage.appendChild(sc);
+
+  boot({ width: 1920, height: 1080, duration: 1, seek: () => {} });
+</script>
+</body></html>
