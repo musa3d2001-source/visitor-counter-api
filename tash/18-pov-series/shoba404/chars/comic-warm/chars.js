@@ -538,6 +538,16 @@ function azoozArm(pose, S) {
   }
   return hold;
 }
+/** EP01+: every point of the arm, cup and straw interpolated between 'hold' (k = 0) and 'sip' (k = 1). */
+function azoozArmMix(k, S) {
+  const T = CLOTH.thobe, L = (a, b) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
+  const el = L([200, -114], [214, -150]), wr = L([132, -166], [104, -246]);
+  const cup = L([98, -196], [62, -276]), tip = L([26, -156], [-60, -96]);
+  // invisible box (as in hamoudArm): with makeAzooz({ only: 'front', sipK }) this arm is alone in the wobble group, and
+  // the filter region (geometric bbox + 8 %) would otherwise clip the stroked outline of the sleeve's elbow end
+  return `<rect x="-60" y="-400" width="340" height="380" fill="none"/>` + limb([[150, -262], el, wr], 58, T) + cuff(wr, el) +
+    icedCoffee({ x: cup[0], y: cup[1], strawTip: tip, rot: lerp(-3, -4, k) }) + handGrip(S, { x: cup[0] + lerp(20, 22, k), y: cup[1] + lerp(16, 14, k), sc: .95 });
+}
 function cuff(at, from) {   // dishdasha cuff band at the wrist end of a sleeve
   const dx = at[0] - from[0], dy = at[1] - from[1], l = Math.hypot(dx, dy), ux = dx / l, uy = dy / l;
   const a = [at[0] - ux * 22, at[1] - uy * 22];
@@ -545,7 +555,7 @@ function cuff(at, from) {   // dishdasha cuff band at the wrist end of a sleeve
     line(`M${pt([a[0] - uy * 30, a[1] + ux * 30])}L${pt([a[0] + uy * 30, a[1] - ux * 30])}`, 2.4, INK, ' opacity=".6"');
 }
 export function makeAzooz(o = {}) {
-  const X = resolveX(REST.azooz, o.expr), S = SKIN.azooz, T = CLOTH.thobe, G = CLOTH.ghutra, [hx, hy] = AZ.H;
+  const X = resolveX(REST.azooz, o.expr), S = SKIN.azooz, T = CLOTH.thobe, G = CLOTH.ghutra, hx = AZ.H[0], hy = r1(AZ.H[1] + (o.headDy || 0));   // headDy (EP01+): nod the head down (+) / up (−)
   const tilt = r1(X.tilt + (o.tilt || 0));
   let b = '';
   b += `<g transform="translate(${hx},${hy}) rotate(${tilt})">` + part(AZ.ghBack, G.shade, `<path d="M-100,-60 L100,-60 L120,206 L-120,206Z" fill="${G.deep}"/>`) + `</g>`;
@@ -571,7 +581,8 @@ export function makeAzooz(o = {}) {
       line('M-120,-153 Q0,-131 120,-153', 2.4, '#5A524C') + line('M-122,-137 Q0,-115 122,-137', 2.4, '#5A524C'),
   });
   b += `<g transform="translate(${hx},${hy}) rotate(${tilt})">${head}</g>`;
-  const f = o.pose === 'none' ? '' : azoozArm(o.pose || 'hold', S);
+  // sipK (0 = 'hold' … 1 = 'sip', EP01+): the cup travels between the two poses instead of snapping
+  const f = o.pose === 'none' ? '' : typeof o.sipK === 'number' ? azoozArmMix(clamp(o.sipK), S) : azoozArm(o.pose || 'hold', S);
   return wrap(pick(o, b, f), o);
 }
 
@@ -720,3 +731,154 @@ export const CAST = {
   prof: { name: 'الدكتور', role: 'يمزح؟ ولا يهدد؟ محد يدري', make: makeProf },
   badr: { name: 'بدر', role: 'يذكّر الدكتور بالواجب', make: makeBadr },
 };
+
+// ================================================================ EP01+ additions (new exports only; nothing above changes output)
+// laptop3D  — a laptop that turns on the table (box model, orthographic camera looking down `pitch`°), same palette and
+//             stickers as laptopBack, with the screen side drawn too (pass `screen(sw, sh)` for the display content).
+// hamoudArm — Hamoud's forearm (hoodie sleeve + cuff) ending in a gripping hand, for holding / turning props.
+// makeAzooz({ sipK }) — 0…1 moves the cup between 'hold' and 'sip' (see azoozArmMix above).
+// makeAzooz({ headDy }) — moves the head (and ghutra) down (+) / up (−) in his local units, e.g. a small nod. Default 0.
+const V3 = {
+  add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+  mul: (a, k) => [a[0] * k, a[1] * k, a[2] * k],
+  dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+};
+/** Rounded rectangle in a 2-D plane (y up), as a point loop; rb / rt = bottom / top corner radius. */
+function rrect2(x0, y0, x1, y1, rb, rt, steps = 5) {
+  const out = [], arc = (cx, cy, r, a0) => { for (let k = 0; k <= steps; k++) { const t = (a0 + k * 90 / steps) * Math.PI / 180; out.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]); } };
+  arc(x1 - rb, y0 + rb, rb, 270); arc(x1 - rt, y1 - rt, rt, 0); arc(x0 + rt, y1 - rt, rt, 90); arc(x0 + rb, y0 + rb, rb, 180);
+  return out;
+}
+/** The laptopBack sticker set, in lid coordinates (origin = bottom centre of the lid, y up is negative). */
+function lidStickers(w, h, stickers) {
+  if (!stickers) return '';
+  const L = stickers === true ? {} : stickers;
+  const at = (k, def) => (L[k] === null ? null : (L[k] || def));
+  const place = (v, rot) => `transform="translate(${r1(w * v[0])},${r1(h * v[1])}) rotate(${rot}) scale(${v[2] ?? 1})"`;
+  const p404 = at('s404', [-.18, -.52]), pPalm = at('palm', [.22, -.66]), pCup = at('cup', [.2, -.26]);
+  let s = '';
+  if (p404) s += `<g ${place(p404, -8)}><rect x="-44" y="-26" width="88" height="52" rx="12" fill="${BRAND.ink}" stroke="${INK}" stroke-width="3"/><text x="0" y="12" text-anchor="middle" direction="ltr" font-family="JetBrains Mono, monospace" font-weight="800" font-size="32" fill="${BRAND.lime}">404</text></g>`;
+  if (pPalm) s += `<g ${place(pPalm, 10)}><circle r="26" fill="#F2E3C4" stroke="${INK}" stroke-width="3"/><path d="M0,16 Q2,0 -1,-8" stroke="#7A4E2E" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M-1,-8 Q-14,-14 -18,-2 M-1,-8 Q12,-16 18,-4 M-1,-8 Q-6,-20 4,-20" stroke="#3E7A4A" stroke-width="4.5" fill="none" stroke-linecap="round"/></g>`;
+  if (pCup) s += `<g ${place(pCup, -6)}><rect x="-22" y="-18" width="44" height="36" rx="8" fill="#E9A23B" stroke="${INK}" stroke-width="3"/><path d="M-8,-8 L-6,10 L6,10 L8,-8Z" fill="#fff" stroke="${INK}" stroke-width="2"/></g>`;
+  return s;
+}
+/** A laptop on the table that can turn about the vertical axis through the centre of its base.
+ *  (x, y) = frame point on the table under the centre of the base. turn: 0 = lid back to the camera (matches laptopBack),
+ *  180 = screen to the camera. w / h = lid size, d = base depth, open = lid angle (°), pitch = camera tilt down (°),
+ *  pivot = z of the turning axis (0 = base centre, d/2 − 6 = the hinge: the lid stays put and the base swings round).
+ *  lift = px the whole laptop is raised off the table (the contact shadow stays). glow = screen light (halo + lid rim).
+ *  screen(sw, sh) → SVG markup for the display in display px (origin top-left), shown when the screen faces the camera.
+ *  Returns { svg, hands: { l, r } } — hands = frame points at the middle of the base's left / right silhouette sides
+ *  (where two hands would hold it while it turns). */
+export function laptop3D({ x = 0, y = 0, w = 430, h = 290, d = 270, tb = 14, tl = 9, open = 105, pitch = 20, turn = 0, pivot = 0, lift = 0, sc = 1,
+  glow = 1, stickers = true, screen = null, wobble = true } = {}) {
+  const a = pitch * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+  const ph = turn * Math.PI / 180, cp = Math.cos(ph), sp = Math.sin(ph);
+  const R = p => [p[0] * cp + p[2] * sp, p[1], -p[0] * sp + p[2] * cp];                 // directions
+  const Rp = p => { const q = R([p[0], p[1], p[2] - pivot]); q[2] += pivot; return q; };    // points (axis at z = pivot)
+  const Pl = (p, lf) => { const q = Rp(p); return [x + q[0] * sc, y - lf + (-q[1] * ca + q[2] * sa) * sc]; };
+  const P = p => Pl(p, lift);
+  const Pv = v => { const q = R(v); return [q[0] * sc, (-q[1] * ca + q[2] * sa) * sc]; };
+  const VIEW = [0, sa, ca];
+  const facing = n => V3.dot(R(n), VIEW);
+  const near = p => { const q = Rp(p); return q[2] * ca + q[1] * sa; };
+  const oa = open * Math.PI / 180, U = [0, Math.sin(oa), -Math.cos(oa)], NB = [0, -U[2], U[1]];
+  const bw = w / 2 + 6, bd = d / 2, H = [0, tb, bd - 6];
+  const lidPt = (X, v, off = 0) => V3.add(V3.add(V3.add(H, [X, 0, 0]), V3.mul(U, v)), V3.mul(NB, off));
+  const path = pts => 'M' + pts.map(pt).join('L') + 'Z';
+  const mat = (o, ex, ey) => `matrix(${[ex[0], ex[1], ey[0], ey[1], o[0], o[1]].map(v => +v.toFixed(4)).join(',')})`;
+  const C = { deck: '#B9BEC3', side: '#7E848A', rim: '#8B9197', back: '#A9AEB3', backShade: '#8E949A', backHi: '#BFC4C8', bezel: '#24282C' };
+  const sw = LW.out;
+  const fB = facing(NB), fS = -fB;                       // lid back / screen facing (−1…1)
+
+  // ---- base (box): visible faces, ink pass then fill pass; keyboard + trackpad mapped onto the deck when it shows
+  const bc = [[-bw, -bd], [bw, -bd], [bw, bd], [-bw, bd]];
+  const baseFaces = [];
+  baseFaces.push({ pts: bc.map(([X, Z]) => P([X, tb, Z])), fill: C.deck, top: true });
+  for (const [n, q] of [[[0, 0, -1], [[-bw, -bd], [bw, -bd]]], [[0, 0, 1], [[bw, bd], [-bw, bd]]], [[-1, 0, 0], [[-bw, bd], [-bw, -bd]]], [[1, 0, 0], [[bw, -bd], [bw, bd]]]]) {
+    if (facing(n) <= .01) continue;
+    baseFaces.push({ pts: [P([q[0][0], 0, q[0][1]]), P([q[1][0], 0, q[1][1]]), P([q[1][0], tb, q[1][1]]), P([q[0][0], tb, q[0][1]])], fill: C.side });
+  }
+  let base = baseFaces.map(f => `<path d="${path(f.pts)}" fill="${INK}" stroke="${INK}" stroke-width="${2 * sw}" stroke-linejoin="round"/>`).join('') +
+    baseFaces.map(f => `<path d="${path(f.pts)}" fill="${f.fill}"/>`).join('');
+  {   // deck content (seen by the user: x → −X, y → −Z, origin at the user's top-left = (+bw, hinge side))
+    const id = uid('d'), o = P([bw, tb, bd]), ex = Pv([-1, 0, 0]), ey = Pv([0, 0, -1]);
+    const W2 = 2 * bw, D2 = 2 * bd;
+    let k = `<rect x="${r1(W2 * .09)}" y="${r1(D2 * .08)}" width="${r1(W2 * .82)}" height="${r1(D2 * .44)}" rx="8" fill="#3F444A"/>`;
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 12; c++) {
+      const kx = W2 * .1 + c * W2 * .8 / 12, ky = D2 * .095 + r * D2 * .1;
+      k += `<rect x="${r1(kx + 2)}" y="${r1(ky + 2)}" width="${r1(W2 * .8 / 12 - 4)}" height="${r1(D2 * .1 - 5)}" rx="3" fill="#5B6168"/>`;
+    }
+    k += `<rect x="${r1(W2 * .33)}" y="${r1(D2 * .6)}" width="${r1(W2 * .34)}" height="${r1(D2 * .3)}" rx="10" fill="#A9AEB4" stroke="${INK}" stroke-width="2.4" opacity=".95"/>`;
+    base += `<clipPath id="${id}"><path d="${path(baseFaces[0].pts)}"/></clipPath><g clip-path="url(#${id})"><g transform="${mat(o, ex, ey)}">${k}</g></g>`;
+    base += `<path d="${path(baseFaces[0].pts)}" fill="none" stroke="${INK}" stroke-width="${LW.mid}" stroke-linejoin="round"/>`;
+  }
+
+  // ---- lid (slab): the face away from the camera + the rim, ink pass then fill pass; then the face toward the camera
+  const loop = rrect2(-w / 2, 0, w / 2, h, 4, 14);
+  const ring = off => loop.map(([X, v]) => P(lidPt(X, v, off)));
+  const fr = ring(0), bk = ring(tl);
+  const vis = fB > 0 ? bk : fr, hid = fB > 0 ? fr : bk;
+  const rim = [];
+  for (let i = 0; i < loop.length; i++) {
+    const j = (i + 1) % loop.length, dx = loop[j][0] - loop[i][0], dv = loop[j][1] - loop[i][1], l = Math.hypot(dx, dv) || 1;
+    const n = V3.add([dv / l, 0, 0], V3.mul(U, -dx / l));   // outward in-plane normal of this edge
+    if (facing(n) > -.02) rim.push([fr[i], fr[j], bk[j], bk[i]]);
+  }
+  let lid = `<path d="${path(hid)}" fill="${INK}" stroke="${INK}" stroke-width="${2 * sw}" stroke-linejoin="round"/>` +
+    rim.map(q => `<path d="${path(q)}" fill="${INK}" stroke="${INK}" stroke-width="${2 * sw}" stroke-linejoin="round"/>`).join('') +
+    `<path d="${path(hid)}" fill="${C.rim}"/>` + rim.map(q => `<path d="${path(q)}" fill="${C.rim}" stroke="${C.rim}" stroke-width="1.2" stroke-linejoin="round"/>`).join('');
+  const lidD = (x0, y0, x1, y1) => path(rrect2(x0, y0, x1, y1, 4, 14).map(([X, v]) => [X, -v]));   // lid outline in 2-D face coords (y down)
+  const grazing = 1 - Math.min(1, Math.abs(fB) / .9);
+  if (fB > 0) {        // back of the lid toward the camera: shell, cel shade, stickers (laptopBack's look)
+    const id = uid('b'), o = P(lidPt(0, 0, tl)), ex = Pv([1, 0, 0]), ey = Pv(V3.mul(U, -1)), dd = lidD(-w / 2, 0, w / 2, h);
+    let s = `<clipPath id="${id}"><path d="${dd}"/></clipPath><path d="${dd}" fill="${C.back}"/><g clip-path="url(#${id})">` +
+      `<path d="${dd}" transform="translate(${r1(w * .07)},${r1(h * .06)})" fill="${C.backShade}"/><rect x="${-w / 2}" y="${-h}" width="${w * .5}" height="${h}" fill="${C.backHi}" opacity=".55"/>` +
+      `<path d="M${-w / 2 + 8},${-h + 3} L${w / 2 - 8},${-h + 3}" stroke="#E8F7FF" stroke-width="3" opacity="${r1(.8 * glow)}"/>` +
+      lidStickers(w, h, stickers) +
+      (grazing > .01 ? `<rect x="${-w}" y="${-2 * h}" width="${2 * w}" height="${3 * h}" fill="#2A2F35" opacity="${(.35 * grazing).toFixed(3)}"/>` : '') + `</g>`;
+    lid += `<g transform="${mat(o, ex, ey)}">${s}</g>`;
+  } else {             // screen toward the camera: bezel + display (content seen from the front: x → −X)
+    const id = uid('s'), o = P(lidPt(w / 2, h, 0)), ex = Pv([-1, 0, 0]), ey = Pv(V3.mul(U, -1));
+    const dd = path(rrect2(0, 0, w, h, 14, 4).map(([X, v]) => [X, v]));   // y down in this frame: top corners are the round ones
+    const sw2 = w - 32, sh2 = h - 42;
+    let s = `<clipPath id="${id}"><path d="${dd}"/></clipPath><path d="${dd}" fill="${C.bezel}"/><g clip-path="url(#${id})">` +
+      `<circle cx="${w / 2}" cy="9" r="3" fill="#596068"/>` +
+      `<g transform="translate(16,18)"><rect width="${sw2}" height="${sh2}" rx="3" fill="#F7F3EA"/>${screen ? screen(sw2, sh2) : ''}</g>` +
+      `<path d="M-20,${h * .9} L${w * .42},-20 L${w * .52},-20 L-20,${h * 1.04}Z" fill="#fff" opacity=".07"/>` +
+      (grazing > .01 ? `<rect x="-20" y="-20" width="${w + 40}" height="${h + 40}" fill="#14181C" opacity="${(.4 * grazing).toFixed(3)}"/>` : '') + `</g>`;
+    lid += `<g transform="${mat(o, ex, ey)}">${s}</g>`;
+  }
+  lid += `<path d="${path(vis)}" fill="none" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+
+  // ---- light + contact shadow
+  let pre = '';
+  const sh = bc.map(([X, Z]) => Pl([X * 1.02, 0, Z * 1.02], 0)).map(([px, py]) => [px + 6 * sc, py + 7 * sc]);
+  pre += `<path d="${path(sh)}" fill="#3A1E0E" opacity=".26" stroke="#3A1E0E" stroke-width="${r1(14 * sc)}" stroke-opacity=".26" stroke-linejoin="round"/>`;
+  if (glow && fB > 0) { const c = P(lidPt(0, h, 0)); pre += `<ellipse cx="${r1(c[0])}" cy="${r1(c[1])}" rx="${r1(w * .75 * sc * (.4 + .6 * Math.abs(cp)))}" ry="${r1(h * .55 * sc)}" fill="url(#cw-halo)" opacity="${r1(glow * Math.min(1, fB * 1.4))}"/>`; }
+  if (glow && fS > 0) { const c = P(lidPt(0, h * .55, 0)); pre += `<ellipse cx="${r1(c[0])}" cy="${r1(c[1])}" rx="${r1(w * .8 * sc * (.4 + .6 * Math.abs(cp)))}" ry="${r1(h * .75 * sc)}" fill="url(#cw-halo)" opacity="${r1(.6 * glow * Math.min(1, fS * 1.4))}"/>`; }
+
+  const lidFirst = near(H) < near([0, tb / 2, 0]);
+  const body = lidFirst ? lid + base : base + lid;
+  const xs = bc.map(([X, Z]) => P([X, tb / 2, Z])[0]), hy = P([0, tb / 2, 0])[1];
+  return { svg: pre + (wobble ? `<g filter="url(#cw-wob)">${body}</g>` : body), hands: { l: [Math.min(...xs), hy], r: [Math.max(...xs), hy] }, front: fS > 0 };
+}
+/** Hamoud's forearm (slate hoodie sleeve + cuff band) and a gripping hand, in HIS local units: pass the same
+ *  { x, y, scale } as makeHamoud. elbow → wrist; `hand` = grip point; mirror 1 = the hand on screen-right (fingers reach −x).
+ *  layer: 'sleeve' | 'hand' | 'all' — sleeve and hand can sit on different sides of a prop. hsc = hand scale. */
+export function hamoudArm(o = {}) {
+  const { elbow = [250, -30], hand = [190, -70], mirror = 1, rot = 0, hsc = 1, layer = 'all' } = o;
+  const S = SKIN.hamoud, C = CLOTH.hoodie;
+  const wr = [hand[0] + mirror * 44 * hsc, hand[1] + 20 * hsc];
+  let s = '';
+  if (layer !== 'hand') {
+    const dx = wr[0] - elbow[0], dy = wr[1] - elbow[1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l;
+    s += limb([elbow, wr], 56, C);
+    s += union([{ d: `M${pt([wr[0] - ux * 22, wr[1] - uy * 22])}L${pt([wr[0] - ux * 3, wr[1] - uy * 3])}`, w: 60, fill: C.shade }], LW.mid);
+  }
+  if (layer !== 'sleeve') s += handGrip(S, { x: hand[0], y: hand[1], rot, sc: hsc, mirror });
+  // invisible box so the wobble filter region (object bbox + 8 %) never clips the thick sleeve ends
+  const xs = [elbow[0], wr[0], hand[0]], ys = [elbow[1], wr[1], hand[1]], m = 80;
+  s = `<rect x="${r1(Math.min(...xs) - m)}" y="${r1(Math.min(...ys) - m)}" width="${r1(Math.max(...xs) - Math.min(...xs) + 2 * m)}" height="${r1(Math.max(...ys) - Math.min(...ys) + 2 * m)}" fill="none"/>` + s;
+  return wrap(s, o);
+}
